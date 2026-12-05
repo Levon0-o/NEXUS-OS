@@ -110,9 +110,16 @@ class ProbeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             os_release = Path(temporary) / "os-release"
             os_release.write_text(
-                'PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\\n'
-                'ID=debian\\nVERSION_ID="13"\\nVERSION_CODENAME=trixie\\n'
-                'HOME=/home/private\\n',
+                "\n".join(
+                    [
+                        'PRETTY_NAME="Debian GNU/Linux 13 (trixie)"',
+                        "ID=debian",
+                        'VERSION_ID="13"',
+                        "VERSION_CODENAME=trixie",
+                        "HOME=/home/private",
+                    ]
+                )
+                + "\n",
                 encoding="utf-8",
             )
             report_path = Path(temporary) / "report.json"
