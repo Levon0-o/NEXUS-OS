@@ -29,9 +29,16 @@ wireplumber
 pavucontrol
 wpasupplicant
 
-# Firmware and usability
+# Firmware: base set plus common Wi-Fi and graphics vendors
 firmware-linux
-firmware-linux-free
+firmware-realtek
+firmware-iwlwifi
+firmware-brcm80211
+firmware-atheros
+firmware-intel-graphics
+firmware-nvidia-graphics
+
+# Fonts and basic utilities
 fonts-noto
 fonts-noto-color-emoji
 curl
@@ -40,4 +47,3 @@ ca-certificates
 git
 vim-tiny
 sudo
-policykit-1

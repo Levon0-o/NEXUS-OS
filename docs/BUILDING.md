@@ -2,7 +2,7 @@
 
 ## Status
 
-The build scripts are an initial implementation and have not yet produced a verified ISO. Package availability, live-build option compatibility and boot behavior still require CI/VM validation.
+The build scripts are an initial implementation and have not yet produced a verified ISO. The GitHub Actions validation workflow checks shell syntax, live-build configuration options and APT dependency resolution against Debian 13. That workflow does not build or boot an ISO.
 
 ## Recommended environment
 
@@ -12,7 +12,7 @@ Install prerequisites on the disposable VM using Debian packages:
 
 ```sh
 sudo apt update
-sudo apt install live-build debootstrap xorriso squashfs-tools
+sudo apt install live-build debootstrap xorriso squashfs-tools rsync cpio
 ```
 
 Then clone the repository and run:
@@ -20,20 +20,24 @@ Then clone the repository and run:
 ```sh
 cd NEXUS-OS
 bash scripts/validate-config.sh
+bash build/check-environment.sh
+bash build/configure.sh
 sudo bash build/check-environment.sh --require-root
 sudo bash build/build.sh
 ```
 
-The build script refuses to run without root, refuses a non-Trixie/non-amd64 host, checks free space, and refuses to overwrite existing live-build output directories. It does not partition disks or install packages on the host.
+The build script requires root for live-build. It does not repartition disks or install packages on the host. It refuses to overwrite an existing `chroot/`, `binary/`, or `cache/` directory.
+
+The configuration script removes only live-build's generated configuration files (`config/common`, `config/bootstrap`, `config/chroot`, `config/binary`, `config/source`, and `config/build`) before regenerating them. It does not remove package lists or other tracked files.
 
 ## Output
 
-A successful live-build run should produce an ISO under `binary/`; the script copies it to `build/output/`. The output directory is ignored by Git. A printed build success does not imply the ISO has been boot-tested.
+A successful live-build run should produce an ISO under `binary/`; the script copies it to `build/output/` and writes an adjacent `SHA256SUMS` file. The output directory is ignored by Git. A printed build success does not imply the ISO has been boot-tested.
 
 ## Required verification
 
 1. Confirm the build log has no unresolved package or bootloader errors.
-2. Verify the ISO checksum.
+2. Verify the ISO checksum against `build/output/SHA256SUMS`.
 3. Boot the ISO in a disposable UEFI VM.
 4. Test networking, audio, display, shutdown and reboot.
 5. Test installer behavior only after a separate installer integration is implemented.

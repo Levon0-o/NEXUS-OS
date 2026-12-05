@@ -4,12 +4,13 @@
 
 - [x] Establish Debian live-build repository structure
 - [x] Add static validation and guarded build entry points
-- [ ] Validate every live-build option against Debian 13
-- [ ] Resolve package list against Debian repositories
+- [x] Add CI checks for configuration and package resolution
+- [ ] Confirm the first clean live-build configuration on CI
+- [ ] Resolve all packages and dependencies against Debian stable
 
 ## Phase 1 — first bootable ISO
 
-- [ ] Build in clean Debian 13 CI
+- [ ] Build in a clean Debian 13 environment
 - [ ] Publish build logs and checksums
 - [ ] Boot-test UEFI and BIOS modes in VMs
 - [ ] Verify desktop, network, audio and shutdown
@@ -24,7 +25,7 @@
 
 - [ ] Welcome and first-run experience
 - [ ] Settings integration
-- [ ] Update interface with signature-aware update path
+- [ ] Update interface with a verified update path
 - [ ] System monitor using real operating-system metrics
 
 ## Phase 4 — gaming and hardware

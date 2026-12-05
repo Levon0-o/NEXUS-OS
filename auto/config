@@ -13,8 +13,11 @@ lb config noauto \
   --initramfs live-boot \
   --apt-recommends true \
   --apt-options "--yes" \
+  --checksums sha256 \
+  --image-name nexus-os \
   --firmware-chroot true \
   --firmware-binary true \
   --iso-application "NEXUS OS" \
   --iso-publisher "NEXUS OS Project" \
-  --iso-volume "NEXUS_OS"
+  --iso-volume "NEXUS_OS" \
+  "${@}"

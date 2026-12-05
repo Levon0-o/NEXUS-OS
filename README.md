@@ -1,14 +1,15 @@
 # NEXUS OS
 
-NEXUS OS is an experimental, community-built desktop Linux distribution based on Debian 13 (Trixie). This repository is in its **foundation stage**: it contains an initial live-build configuration and validation/build scripts. It is not a finished operating system.
+NEXUS OS is an experimental, community-built desktop Linux distribution based on Debian 13 (Trixie). This repository is in its **foundation stage**: it contains an initial live-build configuration, guarded build scripts, documentation and automated source validation. It is not a finished operating system.
 
 ## Current status
 
 - [x] Repository structure and project documentation
 - [x] Initial Debian live-build configuration
-- [x] Initial desktop and application package selection
+- [x] Initial desktop and firmware package selection
 - [x] Static configuration validator
-- [ ] Successful ISO build in CI
+- [x] CI checks for live-build configuration and APT package resolution
+- [ ] Successful ISO build
 - [ ] Boot test in a virtual machine
 - [ ] Installer integration and installation test
 - [ ] Hardware testing on Intel, AMD and NVIDIA systems
@@ -21,7 +22,7 @@ NEXUS OS is an experimental, community-built desktop Linux distribution based on
 | --- | --- |
 | Base | Debian 13 (Trixie) |
 | Architecture | amd64 |
-| Desktop | KDE Plasma on Wayland |
+| Desktop | KDE Plasma, Wayland-capable session |
 | Display manager | SDDM |
 | Init / services | systemd |
 | Networking | NetworkManager |
@@ -30,15 +31,16 @@ NEXUS OS is an experimental, community-built desktop Linux distribution based on
 | Package management | APT; Flatpak is optional |
 | Boot | GRUB EFI + BIOS configuration; not yet tested |
 
-The default package set intentionally uses Debian archive packages. Proprietary gaming clients and vendor drivers are not silently bundled. Hardware support and gaming compatibility will vary by device.
+The default package set uses Debian archive packages, including the `non-free-firmware` archive for device firmware. Proprietary gaming clients and vendor drivers are not silently bundled. Hardware support and gaming compatibility will vary by device.
 
 ## Repository layout
 
 - `auto/config` — live-build configuration source
 - `config/package-lists/` — packages included in the live image
-- `build/` — guarded build entry points
-- `scripts/` — static checks that do not need root
+- `build/` — guarded configuration and build entry points
+- `scripts/` — static and package-resolution checks
 - `docs/` — architecture, design, security and build notes
+- `.github/workflows/` — automated source validation
 
 ## Validate the source tree
 
@@ -48,7 +50,7 @@ Run from the repository root:
 bash scripts/validate-config.sh
 ```
 
-This checks repository structure and basic configuration consistency. It does **not** prove that Debian can resolve every package or that the image boots.
+The GitHub Actions workflow additionally resolves the complete package list against Debian Trixie and validates live-build's configuration options. These checks do **not** prove that the image boots.
 
 ## Build
 

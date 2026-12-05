@@ -1,0 +1,60 @@
+name: Debian source validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate on Debian 13
+    runs-on: ubuntu-latest
+    container:
+      image: debian:trixie-slim
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Install validation tools
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ -f /etc/apt/sources.list.d/debian.sources ]]; then
+            sed -i -E '/^Components:/ {
+              /non-free-firmware/! s/$/ non-free-firmware/
+            }' /etc/apt/sources.list.d/debian.sources
+          else
+            printf '%s\n' \
+              'deb http://deb.debian.org/debian trixie main non-free-firmware' \
+              > /etc/apt/sources.list
+          fi
+
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            live-build shellcheck xorriso debootstrap \
+            squashfs-tools rsync cpio
+
+      - name: Static source checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/validate-config.sh
+          shellcheck --severity=error auto/config build/*.sh scripts/*.sh
+
+      - name: Validate live-build configuration options
+        shell: bash
+        run: |
+          set -euo pipefail
+          lb config --validate
+
+      - name: Resolve all image packages without installing them
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/validate-packages.sh

@@ -13,13 +13,20 @@ if [ -e chroot ] || [ -e binary ] || [ -e cache ]; then
   fail "Existing live-build output detected. Review it manually; this script will not clean it."
 fi
 
+bash build/configure.sh
+
 printf 'Starting live-build in %s\n' "$repo_root"
-lb config
 lb build
 
 iso=$(find binary -maxdepth 1 -type f -name '*.iso' -print -quit)
 [ -n "$iso" ] || fail "live-build returned without producing an ISO."
+
 mkdir -p build/output
-cp -- "$iso" build/output/
-printf 'ISO created: %s\n' "build/output/$(basename "$iso")"
-printf 'The ISO has not been boot-tested. Verify it in a VM before any installation attempt.\n'
+iso_name=$(basename "$iso")
+cp -- "$iso" "build/output/$iso_name"
+(
+  cd build/output
+  sha256sum "$iso_name" > SHA256SUMS
+)
+printf 'ISO created: %s\n' "build/output/$iso_name"
+printf 'SHA256 recorded in build/output/SHA256SUMS. The ISO has not been boot-tested.\n'
