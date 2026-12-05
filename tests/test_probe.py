@@ -52,6 +52,47 @@ class ProbeTests(unittest.TestCase):
     def test_format_memory_missing(self):
         self.assertEqual(probe.format_memory(""), "Unavailable")
 
+    def test_parse_nvidia_smi(self):
+        output = "NVIDIA GeForce RTX 3050 Laptop GPU, 550.54, 47, 31, 1024, 6144"
+        result = probe.parse_nvidia_smi(output)
+        self.assertEqual(result["vendor"], "NVIDIA")
+        self.assertEqual(result["temperature_c"], 47)
+        self.assertEqual(result["utilization_percent"], 31)
+        self.assertEqual(result["memory_used_mib"], 1024)
+
+    def test_parse_nvidia_smi_unavailable_metrics(self):
+        result = probe.parse_nvidia_smi("NVIDIA GPU, 550.54, N/A, N/A, N/A, N/A")
+        self.assertIsNone(result["temperature_c"])
+        self.assertIsNone(result["utilization_percent"])
+        self.assertIsNone(result["memory_used_mib"])
+
+    def test_parse_nvidia_smi_rejects_empty_data(self):
+        self.assertIsNone(probe.parse_nvidia_smi(""))
+
+    def test_format_gpu_metrics_never_invents_values(self):
+        result = probe.format_gpu_metrics([
+            {"vendor": "NVIDIA", "name": "Test GPU", "temperature_c": None, "utilization_percent": None}
+        ])
+        self.assertIn("telemetry unavailable", result)
+        self.assertNotIn("°C", result)
+
+    def test_read_amd_sysfs_metrics(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as temporary:
+            device = Path(temporary) / "card0" / "device"
+            (device / "hwmon" / "hwmon0").mkdir(parents=True)
+            (device / "vendor").write_text("0x1002", encoding="ascii")
+            (device / "gpu_busy_percent").write_text("52", encoding="ascii")
+            (device / "hwmon" / "hwmon0" / "temp1_input").write_text(
+                "63500", encoding="ascii"
+            )
+            result = probe.read_amd_sysfs_metrics(temporary)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["vendor"], "AMD")
+        self.assertEqual(result[0]["utilization_percent"], 52)
+        self.assertEqual(result[0]["temperature_c"], 64)
+
     @patch("probe.subprocess.run")
     def test_run_command_does_not_use_shell(self, mocked_run):
         mocked_run.return_value.returncode = 0

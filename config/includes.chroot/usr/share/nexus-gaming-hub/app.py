@@ -254,9 +254,10 @@ class GamingHub(QMainWindow):
         self.cpu_text = make_panel("Processor", "Scanning…")
         self.gpu_text = make_panel("Graphics devices", "Scanning…")
         self.renderer_text = make_panel("Active renderer", "Scanning…")
+        self.gpu_metrics_text = make_panel("Live GPU telemetry", "Scanning…")
         self.vulkan_text = make_panel("Vulkan devices", "Scanning…")
         self.controller_text = make_panel("Controllers", "Scanning…")
-        for panel in (self.cpu_text, self.gpu_text, self.renderer_text, self.vulkan_text, self.controller_text):
+        for panel in (self.cpu_text, self.gpu_text, self.renderer_text, self.gpu_metrics_text, self.vulkan_text, self.controller_text):
             layout.addWidget(panel)
         layout.addStretch(1)
         return page
@@ -336,6 +337,10 @@ class GamingHub(QMainWindow):
         self._replace_panel(self.cpu_text, str(snapshot.get("cpu", "Unavailable")))
         self._replace_panel(self.gpu_text, gpu_text)
         self._replace_panel(self.renderer_text, str(snapshot.get("renderer", "Unavailable")))
+        self._replace_panel(
+            self.gpu_metrics_text,
+            str(snapshot.get("gpu_metrics_summary", "No supported live telemetry interface detected")),
+        )
         vulkan_devices = snapshot.get("vulkan_devices", [])
         self._replace_panel(self.vulkan_text, "; ".join(vulkan_devices) if vulkan_devices else "No Vulkan device reported")
         controllers = snapshot.get("controllers", [])

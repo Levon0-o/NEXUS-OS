@@ -18,6 +18,8 @@ TEST_SNAPSHOT = {
     "memory": "4.0 GiB available / 8.0 GiB",
     "gpus": ["Example Vulkan GPU"],
     "renderer": "Example OpenGL Renderer",
+    "gpu_metrics": [{"vendor": "NVIDIA", "name": "Example GPU", "temperature_c": 48, "utilization_percent": 30}],
+    "gpu_metrics_summary": "Example GPU: 48 °C · 30% load",
     "vulkan_devices": ["Example Vulkan GPU"],
     "vulkan_status": "Detected",
     "tools": {
@@ -50,6 +52,8 @@ class GamingHubWindowTests(unittest.TestCase):
 
         gpu_value = window.gpu_value.layout().itemAt(1).widget()
         self.assertEqual(gpu_value.text(), "Example Vulkan GPU")
+        metrics_value = window.gpu_metrics_text.layout().itemAt(1).widget()
+        self.assertEqual(metrics_value.text(), "Example GPU: 48 °C · 30% load")
         self.assertEqual(window.steam_button.isEnabled(), bool(__import__("shutil").which("steam")))
 
         window.change_page(1)

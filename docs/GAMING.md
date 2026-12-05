@@ -14,6 +14,7 @@ The first native utility is a read-only system overview. It can:
 - Report the active OpenGL renderer when the current session exposes it.
 - Enumerate Vulkan devices when `vulkaninfo` is available.
 - Show a compact system memory summary.
+- Show GPU temperature/utilisation/VRAM only when a supported NVIDIA driver or AMD sysfs telemetry interface provides real values.
 - Detect GameMode, MangoHud, Vulkan utilities, Mesa Vulkan, vkBasalt and joystick diagnostics.
 - Detect connected joystick device nodes.
 - Launch Steam or Lutris only when already installed.

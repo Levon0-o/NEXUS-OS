@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import re
 import shutil
 import subprocess
@@ -111,6 +112,134 @@ def executable_available(name: str) -> bool:
     return shutil.which(name) is not None
 
 
+def parse_nvidia_smi(output: str) -> dict[str, object] | None:
+    """Parse one nvidia-smi CSV telemetry row; unknown fields stay unavailable."""
+    rows = list(csv.reader(output.splitlines()))
+    if not rows or len(rows[0]) < 6:
+        return None
+    fields = [field.strip() for field in rows[0]]
+
+    def number(value: str) -> int | None:
+        if not value or value.upper() in {"N/A", "[NOT SUPPORTED]"}:
+            return None
+        try:
+            return int(float(value))
+        except ValueError:
+            return None
+
+    if not fields[0]:
+        return None
+    return {
+        "vendor": "NVIDIA",
+        "name": fields[0],
+        "driver": fields[1] or None,
+        "temperature_c": number(fields[2]),
+        "utilization_percent": number(fields[3]),
+        "memory_used_mib": number(fields[4]),
+        "memory_total_mib": number(fields[5]),
+    }
+
+
+def read_nvidia_metrics() -> list[dict[str, object]]:
+    """Read NVIDIA telemetry when the vendor utility and driver are available."""
+    if not executable_available("nvidia-smi"):
+        return []
+    status, output = run_command(
+        [
+            "nvidia-smi",
+            "--query-gpu=name,driver_version,temperature.gpu,utilization.gpu,memory.used,memory.total",
+            "--format=csv,noheader,nounits",
+        ],
+        timeout=3.0,
+    )
+    if status != 0:
+        return []
+    rows = list(csv.reader(output.splitlines()))
+    metrics: list[dict[str, object]] = []
+    for row in rows:
+        parsed = parse_nvidia_smi(",".join(row))
+        if parsed:
+            metrics.append(parsed)
+    return metrics
+
+
+def read_amd_sysfs_metrics(
+    sysfs_root: str = "/sys/class/drm",
+) -> list[dict[str, object]]:
+    """Read AMD GPU busy percentage and temperature from read-only sysfs nodes."""
+    results: list[dict[str, object]] = []
+    root = Path(sysfs_root)
+    if not root.exists():
+        return results
+
+    for device_path in sorted(root.glob("card[0-9]/device")):
+        try:
+            vendor = (device_path / "vendor").read_text(
+                encoding="ascii", errors="ignore"
+            ).strip().lower()
+        except OSError:
+            continue
+        if vendor != "0x1002":
+            continue
+
+        record: dict[str, object] = {
+            "vendor": "AMD",
+            "name": f"AMD GPU ({device_path.parent.name})",
+        }
+        try:
+            busy = int(
+                (device_path / "gpu_busy_percent").read_text(
+                    encoding="ascii", errors="ignore"
+                ).strip()
+            )
+            if 0 <= busy <= 100:
+                record["utilization_percent"] = busy
+        except (OSError, ValueError):
+            pass
+
+        for temperature_path in sorted(
+            device_path.glob("hwmon/hwmon*/temp*_input")
+        ):
+            try:
+                millidegrees = int(
+                    temperature_path.read_text(
+                        encoding="ascii", errors="ignore"
+                    ).strip()
+                )
+            except (OSError, ValueError):
+                continue
+            if 0 < millidegrees < 150000:
+                record["temperature_c"] = round(millidegrees / 1000)
+                break
+
+        if "utilization_percent" in record or "temperature_c" in record:
+            results.append(record)
+    return results
+
+
+def format_gpu_metrics(metrics: list[dict[str, object]]) -> str:
+    """Format only telemetry values explicitly supplied by a driver."""
+    if not metrics:
+        return "No supported live telemetry interface detected"
+
+    lines: list[str] = []
+    for metric in metrics:
+        details: list[str] = []
+        if metric.get("temperature_c") is not None:
+            details.append(f"{metric['temperature_c']} °C")
+        if metric.get("utilization_percent") is not None:
+            details.append(f"{metric['utilization_percent']}% load")
+        if metric.get("memory_used_mib") is not None and metric.get("memory_total_mib") is not None:
+            details.append(
+                f"{metric['memory_used_mib']} / {metric['memory_total_mib']} MiB VRAM"
+            )
+        if details:
+            lines.append(f"{metric.get('name', metric.get('vendor', 'GPU'))}: " + " · ".join(details))
+        else:
+            lines.append(f"{metric.get('name', metric.get('vendor', 'GPU'))}: telemetry unavailable")
+    return "\n".join(lines)
+
+
 def scan_system() -> dict[str, object]:
     """Collect a compact, read-only snapshot for the desktop hub."""
     lspci_status, lspci_output = run_command(["lspci"], timeout=4.0)
@@ -133,6 +262,8 @@ def scan_system() -> dict[str, object]:
     except OSError:
         meminfo = ""
 
+    gpu_metrics = read_nvidia_metrics() + read_amd_sysfs_metrics()
+
     tools = {
         "GameMode": package_installed("gamemode"),
         "MangoHud": package_installed("mangohud")
@@ -154,6 +285,8 @@ def scan_system() -> dict[str, object]:
         "renderer": renderer or "Not reported by the active display session",
         "vulkan_devices": vulkan_devices,
         "vulkan_status": "Detected" if vulkan_devices else "Not detected",
+        "gpu_metrics": gpu_metrics,
+        "gpu_metrics_summary": format_gpu_metrics(gpu_metrics),
         "tools": tools,
         "controllers": controllers,
     }
