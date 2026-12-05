@@ -1,0 +1,43 @@
+# Core desktop
+kde-plasma-desktop
+plasma-nm
+sddm
+sddm-theme-breeze
+konsole
+dolphin
+ark
+okular
+kate
+systemsettings
+
+# Display and hardware integration
+xwayland
+dbus
+udisks2
+upower
+fwupd
+pciutils
+usbutils
+lshw
+mesa-utils
+
+# Network and audio
+network-manager
+pipewire
+pipewire-pulse
+wireplumber
+pavucontrol
+wpasupplicant
+
+# Firmware and usability
+firmware-linux
+firmware-linux-free
+fonts-noto
+fonts-noto-color-emoji
+curl
+wget
+ca-certificates
+git
+vim-tiny
+sudo
+policykit-1

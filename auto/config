@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+
+# Debian live-build source configuration. Keep package choices in config/.
+lb config noauto \
+  --mode debian \
+  --distribution trixie \
+  --architectures amd64 \
+  --archive-areas "main non-free-firmware" \
+  --binary-images iso-hybrid \
+  --bootloaders "grub-efi grub-pc" \
+  --initsystem systemd \
+  --initramfs live-boot \
+  --apt-recommends true \
+  --apt-options "--yes" \
+  --firmware-chroot true \
+  --firmware-binary true \
+  --iso-application "NEXUS OS" \
+  --iso-publisher "NEXUS OS Project" \
+  --iso-volume "NEXUS_OS"

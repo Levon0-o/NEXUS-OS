@@ -1,60 +1,74 @@
 # NEXUS OS
 
-NEXUS OS is a free desktop distribution built from Debian Stable. This repository is the 0.1.0 foundation: live-build configuration, a Calamares setup, package lists, and four small desktop tools. It is not a finished operating system and it does not contain an ISO.
+NEXUS OS is an experimental, community-built desktop Linux distribution based on Debian 13 (Trixie). This repository is in its **foundation stage**: it contains an initial live-build configuration and validation/build scripts. It is not a finished operating system.
 
-| | |
+## Current status
+
+- [x] Repository structure and project documentation
+- [x] Initial Debian live-build configuration
+- [x] Initial desktop and application package selection
+- [x] Static configuration validator
+- [ ] Successful ISO build in CI
+- [ ] Boot test in a virtual machine
+- [ ] Installer integration and installation test
+- [ ] Hardware testing on Intel, AMD and NVIDIA systems
+
+**No ISO has been built or boot-tested from this repository yet.** Do not install this project on a production machine.
+
+## Design targets
+
+| Area | Target |
 | --- | --- |
-| Base | Debian 13 (trixie), current stable |
+| Base | Debian 13 (Trixie) |
 | Architecture | amd64 |
-| Init | systemd |
-| Desktop | KDE Plasma, Wayland session |
+| Desktop | KDE Plasma on Wayland |
 | Display manager | SDDM |
-| Bootloader | GRUB (EFI and BIOS) |
-| Installer | Calamares 3.3 configuration shipped in-tree |
-| Packages | APT, plus Flatpak with no remote pre-enabled |
-| Audio | PipeWire, WirePlumber, pipewire-pulse |
-| Network | NetworkManager |
+| Init / services | systemd |
+| Networking | NetworkManager |
+| Audio | PipeWire |
+| Installer | Calamares is a future target; not integrated yet |
+| Package management | APT; Flatpak is optional |
+| Boot | GRUB EFI + BIOS configuration; not yet tested |
 
-Debian's own packages keep their licenses. Original files in this repository are under the GNU GPL v3 or later. See [LICENSE](LICENSE).
+The default package set intentionally uses Debian archive packages. Proprietary gaming clients and vendor drivers are not silently bundled. Hardware support and gaming compatibility will vary by device.
 
-## What is here
+## Repository layout
 
-- `auto/config` selects Debian trixie, amd64, GRUB, systemd, and a hybrid ISO.
-- `config/package-lists/` is the software set. Proprietary clients are not listed.
-- `config/includes.chroot/etc/calamares/` is the installer configuration.
-- `build/build.sh` is the only supported way to start a build.
-- `applications/` holds the welcome, sources, update, and monitor tools. The build copies them into the image.
+- `auto/config` — live-build configuration source
+- `config/package-lists/` — packages included in the live image
+- `build/` — guarded build entry points
+- `scripts/` — static checks that do not need root
+- `docs/` — architecture, design, security and build notes
 
-## ISO status
+## Validate the source tree
 
-No ISO has been built from this tree in the environment that created it. `build/build.sh` is written to fail if `lb build` fails or if it cannot find an ISO afterwards. It does not print a success line without that file. Nothing here has been boot-tested.
-
-## Build, when you have a Debian build machine
-
-The build needs root, live-build, and a lot of disk. It does not install those tools for you.
+Run from the repository root:
 
 ```sh
 bash scripts/validate-config.sh
-sudo bash build/check-environment.sh --require-root
-sudo bash build/build.sh --isolated
 ```
 
-Details, host packages, and the GitHub Actions workflow are in [docs/BUILDING.md](docs/BUILDING.md).
+This checks repository structure and basic configuration consistency. It does **not** prove that Debian can resolve every package or that the image boots.
 
-## Live session
+## Build
 
-| | |
-| --- | --- |
-| User | `live` |
-| Password | `live` |
-| Hostname | `nexus` |
+Use a disposable Debian 13 amd64 build machine or VM with sufficient free disk space. The build script requires root because live-build does; it does not repartition disks or install packages on the host.
 
-The installer forbids the name `live` and removes that account from the installed system. Choose a different account in Calamares.
+```sh
+sudo bash build/check-environment.sh --require-root
+sudo bash build/build.sh
+```
+
+Read [docs/BUILDING.md](docs/BUILDING.md) before building. Never run an experimental OS installer against a machine containing data you need.
 
 ## Project documents
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- [docs/BUILDING.md](docs/BUILDING.md)
-- [docs/DESIGN.md](docs/DESIGN.md)
-- [docs/SECURITY.md](docs/SECURITY.md)
-- [docs/ROADMAP.md](docs/ROADMAP.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Build guide](docs/BUILDING.md)
+- [Design principles](docs/DESIGN.md)
+- [Security model](docs/SECURITY.md)
+- [Roadmap](docs/ROADMAP.md)
+
+## License
+
+Original project files are licensed under GNU GPL-3.0-or-later. Debian packages and other third-party components retain their own licenses. See [LICENSE](LICENSE).
