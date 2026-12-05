@@ -1,5 +1,7 @@
+import json
 import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -38,6 +40,32 @@ class GamingHubWindowTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.qt_app = QApplication.instance() or QApplication([])
+
+    @patch.object(gaming_hub.QMessageBox, "information")
+    @patch.object(gaming_hub.QFileDialog, "getSaveFileName")
+    @patch.object(gaming_hub, "scan_system", return_value=TEST_SNAPSHOT)
+    def test_report_export_uses_selected_local_path(
+        self, _scan, save_dialog, _message
+    ):
+        window = gaming_hub.GamingHub()
+        self.assertIsNotNone(window.worker)
+        self.assertTrue(window.worker.wait(3000))
+        self.qt_app.processEvents()
+
+        with tempfile.TemporaryDirectory() as temporary:
+            destination = Path(temporary) / "diagnostics.json"
+            save_dialog.return_value = (str(destination), "JSON report (*.json)")
+            window.export_report()
+            self.assertTrue(destination.is_file())
+            data = json.loads(destination.read_text(encoding="utf-8"))
+            self.assertEqual(
+                data["hardware"]["graphics_devices"],
+                TEST_SNAPSHOT["gpus"],
+            )
+            self.assertTrue(data["privacy"]["local_only"])
+
+        window.close()
+        self.qt_app.processEvents()
 
     @patch.object(gaming_hub, "scan_system", return_value=TEST_SNAPSHOT)
     def test_window_builds_scans_and_navigates(self, _scan):

@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
 from PyQt6.QtCore import QProcess, QThread, Qt, pyqtSignal
 from PyQt6.QtGui import QCloseEvent, QFont
 from PyQt6.QtWidgets import (
     QApplication,
+    QFileDialog,
     QFrame,
     QGridLayout,
     QHBoxLayout,
@@ -21,7 +23,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from probe import scan_system
+from probe import export_system_report, scan_system
 
 
 APP_NAME = "NEXUS Gaming Hub"
@@ -123,6 +125,10 @@ class GamingHub(QMainWindow):
         self.refresh_button = QPushButton("Refresh system scan")
         self.refresh_button.clicked.connect(self.refresh_scan)
         top.addWidget(self.refresh_button)
+        self.export_button = QPushButton("Export report")
+        self.export_button.setEnabled(False)
+        self.export_button.clicked.connect(self.export_report)
+        top.addWidget(self.export_button)
         content_layout.addLayout(top)
 
         self.stack = QStackedWidget()
@@ -318,6 +324,7 @@ class GamingHub(QMainWindow):
         if not isinstance(snapshot, dict):
             return
         self.snapshot = snapshot
+        self.export_button.setEnabled(True)
         gpus = snapshot.get("gpus", [])
         gpu_text = "; ".join(gpus) if gpus else "No PCI display device reported"
         first_gpu = gpus[0] if gpus else "Not detected"
@@ -363,6 +370,44 @@ class GamingHub(QMainWindow):
 
         self._set_launcher(self.steam_button, "steam", "Steam")
         self._set_launcher(self.lutris_button, "lutris", "Lutris")
+
+    def export_report(self) -> None:
+        if not self.snapshot:
+            QMessageBox.information(
+                self,
+                "No system report yet",
+                "Run the system scan before exporting a hardware report.",
+            )
+            return
+
+        filename, _selected_filter = QFileDialog.getSaveFileName(
+            self,
+            "Export NEXUS hardware report",
+            str(Path.home() / "nexus-hardware-report.json"),
+            "JSON report (*.json)",
+        )
+        if not filename:
+            return
+
+        destination = Path(filename)
+        if destination.suffix.lower() != ".json":
+            destination = destination.with_suffix(".json")
+        try:
+            export_system_report(str(destination), self.snapshot)
+        except OSError as error:
+            QMessageBox.warning(
+                self,
+                "Report export failed",
+                f"Could not save the report: {error}",
+            )
+            return
+
+        QMessageBox.information(
+            self,
+            "Report exported",
+            "The hardware report was saved locally. It contains device and driver diagnostics, "
+            "but no username, hostname, IP address or file paths. It is not uploaded or shared.",
+        )
 
     @staticmethod
     def _replace_panel(panel: QFrame, value: str, detail: str = "") -> None:

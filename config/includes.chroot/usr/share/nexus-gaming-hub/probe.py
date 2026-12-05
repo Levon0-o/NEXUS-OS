@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import csv
+import json
+import platform
 import re
 import shutil
 import subprocess
+from datetime import datetime, timezone
 from pathlib import Path
 
 def run_command(
@@ -238,6 +241,95 @@ def format_gpu_metrics(metrics: list[dict[str, object]]) -> str:
         else:
             lines.append(f"{metric.get('name', metric.get('vendor', 'GPU'))}: telemetry unavailable")
     return "\n".join(lines)
+
+
+
+
+def read_os_release(path: str = "/etc/os-release") -> dict[str, str]:
+    """Read a small, non-identifying subset of operating-system metadata."""
+    allowed = {"PRETTY_NAME", "ID", "VERSION_ID", "VERSION_CODENAME"}
+    values: dict[str, str] = {}
+    try:
+        lines = Path(path).read_text(
+            encoding="utf-8", errors="replace"
+        ).splitlines()
+    except OSError:
+        return values
+    for line in lines:
+        key, separator, value = line.partition("=")
+        if separator and key in allowed:
+            values[key] = value.strip().strip('"').strip("'")
+    return values
+
+
+def build_system_report(
+    snapshot: dict[str, object],
+    os_release_path: str = "/etc/os-release",
+    kernel_release: str | None = None,
+) -> dict[str, object]:
+    """Build a support report without usernames, hostnames, IPs or file paths."""
+    os_info = read_os_release(os_release_path)
+    tools = snapshot.get("tools", {})
+    if not isinstance(tools, dict):
+        tools = {}
+    gpu_metrics = snapshot.get("gpu_metrics", [])
+    if not isinstance(gpu_metrics, list):
+        gpu_metrics = []
+
+    def as_string_list(value: object) -> list[str]:
+        if not isinstance(value, list):
+            return []
+        return [str(item) for item in value]
+
+    return {
+        "report_version": 1,
+        "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "operating_system": {
+            "name": os_info.get("PRETTY_NAME", "Unknown"),
+            "id": os_info.get("ID", "unknown"),
+            "version": os_info.get("VERSION_ID", "unknown"),
+            "codename": os_info.get("VERSION_CODENAME", "unknown"),
+            "kernel": kernel_release or platform.release(),
+        },
+        "hardware": {
+            "cpu": str(snapshot.get("cpu", "Unavailable")),
+            "memory": str(snapshot.get("memory", "Unavailable")),
+            "graphics_devices": as_string_list(snapshot.get("gpus")),
+            "active_opengl_renderer": str(snapshot.get("renderer", "Unavailable")),
+            "vulkan_status": str(snapshot.get("vulkan_status", "Unknown")),
+            "vulkan_devices": as_string_list(snapshot.get("vulkan_devices")),
+            "gpu_telemetry": gpu_metrics,
+            "controllers": as_string_list(snapshot.get("controllers")),
+        },
+        "gaming_software": {
+            str(name): bool(installed) for name, installed in tools.items()
+        },
+        "privacy": {
+            "contains_username": False,
+            "contains_hostname": False,
+            "contains_ip_addresses": False,
+            "contains_file_paths": False,
+            "local_only": True,
+        },
+    }
+
+
+def export_system_report(
+    path: str,
+    snapshot: dict[str, object],
+    os_release_path: str = "/etc/os-release",
+    kernel_release: str | None = None,
+) -> None:
+    """Write a user-requested JSON diagnostics report to the chosen local path."""
+    report = build_system_report(
+        snapshot,
+        os_release_path=os_release_path,
+        kernel_release=kernel_release,
+    )
+    Path(path).write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\\n",
+        encoding="utf-8",
+    )
 
 
 def scan_system() -> dict[str, object]:

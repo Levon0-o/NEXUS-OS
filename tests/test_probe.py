@@ -1,4 +1,6 @@
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -92,6 +94,43 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(result[0]["vendor"], "AMD")
         self.assertEqual(result[0]["utilization_percent"], 52)
         self.assertEqual(result[0]["temperature_c"], 64)
+
+    def test_system_report_is_json_and_limits_metadata(self):
+        snapshot = {
+            "cpu": "Example CPU",
+            "memory": "8 GiB",
+            "gpus": ["Example GPU"],
+            "renderer": "Example Renderer",
+            "vulkan_status": "Detected",
+            "vulkan_devices": ["Example GPU"],
+            "gpu_metrics": [{"vendor": "NVIDIA", "temperature_c": 47}],
+            "controllers": ["js0"],
+            "tools": {"GameMode": True},
+        }
+        with tempfile.TemporaryDirectory() as temporary:
+            os_release = Path(temporary) / "os-release"
+            os_release.write_text(
+                'PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\\n'
+                'ID=debian\\nVERSION_ID="13"\\nVERSION_CODENAME=trixie\\n'
+                'HOME=/home/private\\n',
+                encoding="utf-8",
+            )
+            report_path = Path(temporary) / "report.json"
+            probe.export_system_report(
+                str(report_path),
+                snapshot,
+                os_release_path=str(os_release),
+                kernel_release="test-kernel",
+            )
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+
+        self.assertEqual(report["report_version"], 1)
+        self.assertEqual(report["operating_system"]["codename"], "trixie")
+        self.assertEqual(report["operating_system"]["kernel"], "test-kernel")
+        self.assertEqual(report["hardware"]["graphics_devices"], ["Example GPU"])
+        self.assertTrue(report["privacy"]["local_only"])
+        self.assertNotIn("hostname", report)
+        self.assertNotIn("HOME", json.dumps(report))
 
     @patch("probe.subprocess.run")
     def test_run_command_does_not_use_shell(self, mocked_run):
