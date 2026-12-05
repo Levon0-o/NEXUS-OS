@@ -1,0 +1,9 @@
+# NEXUS OS gaming foundation
+# These are runtime tools and open driver components, not game launchers.
+gamemode
+mangohud
+vulkan-tools
+libvulkan1
+mesa-vulkan-drivers
+vkbasalt
+joystick

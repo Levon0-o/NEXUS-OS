@@ -26,12 +26,10 @@ jobs:
           set -euo pipefail
 
           if [[ -f /etc/apt/sources.list.d/debian.sources ]]; then
-            sed -i -E '/^Components:/ {
-              /non-free-firmware/! s/$/ non-free-firmware/
-            }' /etc/apt/sources.list.d/debian.sources
+            sed -i -E '/^Components:/c\Components: main contrib non-free non-free-firmware' /etc/apt/sources.list.d/debian.sources
           else
             printf '%s\n' \
-              'deb http://deb.debian.org/debian trixie main non-free-firmware' \
+              'deb http://deb.debian.org/debian trixie main contrib non-free non-free-firmware' \
               > /etc/apt/sources.list
           fi
 

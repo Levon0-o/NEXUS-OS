@@ -2,11 +2,13 @@
 set -eu
 
 # Debian live-build source configuration. Keep package choices in config/.
+# contrib/non-free are enabled as repositories only; proprietary apps/drivers
+# are not installed unless a package list explicitly selects them.
 lb config noauto \
   --mode debian \
   --distribution trixie \
   --architectures amd64 \
-  --archive-areas "main non-free-firmware" \
+  --archive-areas "main contrib non-free non-free-firmware" \
   --binary-images iso-hybrid \
   --bootloaders "grub-efi grub-pc" \
   --initsystem systemd \

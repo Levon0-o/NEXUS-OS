@@ -11,10 +11,17 @@ fail() { printf 'PACKAGE CHECK FAILED: %s\n' "$*" >&2; exit 1; }
 [ "${VERSION_CODENAME:-}" = "trixie" ] || fail "Package resolution must target Debian Trixie."
 command -v apt-get >/dev/null 2>&1 || fail "apt-get is unavailable."
 
-packages=$(sed 's/#.*//' config/package-lists/nexus.list.chroot | awk 'NF {print $1}' | tr '\n' ' ')
-[ -n "$packages" ] || fail "The package list is empty."
+package_files=$(find config/package-lists -type f -name '*.list.chroot' -print | sort)
+[ -n "$package_files" ] || fail "No live-build package lists found."
 
-# Intentional word splitting: the validated file contains one package name per line.
+packages=$(
+  for file in $package_files; do
+    sed 's/#.*//' "$file"
+  done | awk 'NF {print $1}' | sort -u | tr '\n' ' '
+)
+[ -n "$packages" ] || fail "The package lists are empty."
+
+# Intentional word splitting: validated files contain one package name per line.
 # shellcheck disable=SC2086
 apt-get --simulate install $packages
-printf 'APT resolved the complete NEXUS OS package set successfully. No packages were installed.\n'
+printf 'APT resolved all NEXUS OS package lists successfully. No packages were installed.\n'

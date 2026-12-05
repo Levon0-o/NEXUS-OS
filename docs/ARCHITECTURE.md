@@ -2,16 +2,21 @@
 
 ## Current build model
 
-NEXUS OS currently targets a Debian 13 (Trixie) amd64 live image built with Debian live-build. The repository is the source of truth; generated live-build state and image outputs are excluded from version control.
+NEXUS OS targets a Debian 13 (Trixie) amd64 live image built with Debian live-build. The repository is the source of truth; generated live-build state and image outputs are excluded from version control.
 
 ## Intended runtime
 
 - systemd for service management
-- KDE Plasma desktop with Wayland as the preferred session
+- KDE Plasma desktop with Wayland-capable session
 - SDDM display manager
 - NetworkManager for connectivity
 - PipeWire and WirePlumber for audio
 - APT for Debian packages
+- An explicit desktop gaming foundation package list
+
+## Package boundaries
+
+The default desktop list owns common desktop, network, audio and firmware packages. The gaming list owns game-related runtime utilities and graphics diagnostics. GPU vendor drivers and game launchers are separate installation choices; do not duplicate them across package lists.
 
 ## Boundaries
 

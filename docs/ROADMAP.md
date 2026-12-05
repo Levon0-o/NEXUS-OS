@@ -6,36 +6,45 @@
 - [x] Add static validation and guarded build entry points
 - [x] Add CI checks for configuration and package resolution
 - [x] Confirm live-build configuration options on a clean Debian 13 CI runner
-- [x] Resolve the declared package set and dependencies against Debian Trixie
+- [x] Resolve desktop package dependencies against Debian Trixie
+- [ ] Resolve the new gaming package list in CI
 
-## Phase 1 — first bootable ISO
+## Phase 1 — first bootable gaming-first ISO
 
 - [ ] Build in a clean Debian 13 environment
 - [ ] Publish build logs and checksums
 - [ ] Boot-test UEFI and BIOS modes in VMs
 - [ ] Verify desktop, network, audio and shutdown
+- [ ] Confirm GameMode and MangoHud launch correctly
 
-## Phase 2 — installer
+## Phase 2 — graphics and controller validation
 
-- [ ] Select and pin supported Calamares version
-- [ ] Implement and review installer configuration
-- [ ] Test install, reboot, user creation and disk safety in disposable VMs
+- [ ] Test Intel and AMD Mesa Vulkan paths
+- [ ] Test supported NVIDIA driver installation and Secure Boot behavior
+- [ ] Test gamepad detection and mapping
+- [ ] Create a documented hardware compatibility matrix
 
-## Phase 3 — NEXUS desktop
+## Phase 3 — launcher and game setup
+
+- [ ] Implement an opt-in Steam / Proton setup path with i386 multiarch
+- [ ] Evaluate Lutris and other launchers
+- [ ] Evaluate Gamescope from Trixie Backports with explicit package pinning
+- [ ] Build NEXUS Gaming Setup with explain-before-change behavior
+
+## Phase 4 — NEXUS desktop
 
 - [ ] Welcome and first-run experience
 - [ ] Settings integration
 - [ ] Update interface with a verified update path
 - [ ] System monitor using real operating-system metrics
 
-## Phase 4 — gaming and hardware
+## Phase 5 — optional console-style experience
 
-- [ ] Steam/Proton as an explicit opt-in
-- [ ] Document AMD, Intel and NVIDIA driver paths
-- [ ] Controller and peripheral testing
-- [ ] Performance and suspend/resume testing
+- [ ] Prototype controller-first / TV session separately from KDE desktop
+- [ ] Test suspend/resume, display scaling and controller navigation
+- [ ] Do not make it the default session before broad hardware testing
 
-## Phase 5 — release engineering
+## Phase 6 — release engineering
 
 - [ ] Reproducible build investigation
 - [ ] Signed checksums and release provenance
