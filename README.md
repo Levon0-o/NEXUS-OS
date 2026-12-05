@@ -9,6 +9,7 @@ NEXUS OS is an experimental, **gaming-first desktop Linux distribution** based o
 - [x] Gaming foundation: GameMode, MangoHud, Vulkan utilities, Mesa Vulkan drivers and joystick tools
 - [x] NEXUS Gaming Hub initial implementation for read-only hardware and tool detection
 - [x] Vendor-aware GPU temperature and utilisation detection with no invented readings
+- [x] Explicit local JSON hardware report export with privacy-limited fields
 - [x] Headless Qt smoke test for startup and page navigation
 - [x] Debian Trixie CI for package resolution, static checks and hardware-probe unit tests
 - [ ] Successful ISO build

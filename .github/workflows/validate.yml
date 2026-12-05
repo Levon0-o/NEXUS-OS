@@ -47,6 +47,7 @@ jobs:
           python3 -m py_compile config/includes.chroot/usr/share/nexus-gaming-hub/*.py
           python3 -m py_compile config/includes.chroot/usr/bin/nexus-gaming-hub
           python3 -m py_compile tests/test_probe.py
+          python3 -m py_compile tests/test_app.py
           desktop-file-validate config/includes.chroot/usr/share/applications/nexus-gaming-hub.desktop
 
       - name: Unit tests for hardware probes

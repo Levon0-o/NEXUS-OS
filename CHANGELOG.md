@@ -5,7 +5,8 @@
 - Added the first native NEXUS Gaming Hub desktop application.
 - Added read-only GPU, OpenGL, Vulkan, memory, gaming-tool and controller detection.
 - Added Steam and Lutris quick launch when those programs are already installed.
-- Added unit tests for hardware-output parsing and safe command execution.
+- Added unit tests for hardware-output parsing, safe command execution and local report export.
+- Added user-triggered JSON hardware report export with a documented privacy boundary.
 - Added Python 3 and PyQt6 to the desktop package set.
 - Added CI checks for application syntax and unit tests.
 - The app does not install software, drivers or apply performance settings.

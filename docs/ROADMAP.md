@@ -8,6 +8,7 @@
 - [x] Confirm live-build configuration options on a clean Debian 13 CI runner
 - [x] Resolve desktop and gaming package dependencies against Debian Trixie
 - [x] Add NEXUS Gaming Hub read-only diagnostics and unit tests
+- [x] Add explicit local hardware-report export
 
 ## Phase 1 — first bootable gaming-first ISO
 

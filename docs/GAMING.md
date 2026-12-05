@@ -19,6 +19,7 @@ The first native utility is a read-only system overview. It can:
 - Detect connected joystick device nodes.
 - Launch Steam or Lutris only when already installed.
 - Present long hardware/tool pages inside scrollable views for smaller displays.
+- Export a local JSON support report containing CPU/GPU, kernel, graphics API, telemetry, controller and tool-status details. Export requires a user-selected file path and excludes usernames, hostnames, IP addresses and file paths; nothing is uploaded.
 
 The app never runs APT, changes repository configuration, installs drivers, adjusts power profiles, changes Secure Boot, or applies performance tweaks. A future installer workflow must explain each change and request confirmation separately.
 
