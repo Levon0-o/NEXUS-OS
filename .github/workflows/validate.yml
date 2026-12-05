@@ -45,6 +45,7 @@ jobs:
           bash scripts/validate-config.sh
           shellcheck --severity=error auto/config build/*.sh scripts/*.sh
           python3 -m py_compile config/includes.chroot/usr/share/nexus-gaming-hub/*.py
+          python3 -m py_compile config/includes.chroot/usr/bin/nexus-gaming-hub
           python3 -m py_compile tests/test_probe.py
 
       - name: Unit tests for hardware probes

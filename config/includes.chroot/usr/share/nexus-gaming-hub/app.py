@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 import sys
-from pathlib import Path
 
-from PyQt6.QtCore import QThread, pyqtSignal
-from PyQt6.QtGui import QFont
+from PyQt6.QtCore import QProcess, QThread, Qt, pyqtSignal
+from PyQt6.QtGui import QCloseEvent, QFont
 from PyQt6.QtWidgets import (
     QApplication,
     QFrame,
@@ -16,8 +15,6 @@ from PyQt6.QtWidgets import (
     QMainWindow,
     QMessageBox,
     QPushButton,
-    QScrollArea,
-    QSizePolicy,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
@@ -211,7 +208,7 @@ class GamingHub(QMainWindow):
             line = QHBoxLayout()
             line.addWidget(make_label(name, "cardValue"))
             status = make_label("Checking…", "muted")
-            status.setAlignment(status.alignment().AlignRight)
+            status.setAlignment(Qt.AlignmentFlag.AlignRight)
             line.addWidget(status)
             box.addLayout(line)
             self.tool_labels[name] = status
@@ -377,9 +374,22 @@ class GamingHub(QMainWindow):
                 f"{command.capitalize()} is not installed. NEXUS Gaming Hub does not install software automatically.",
             )
             return
-        started = QProcess.startDetached(executable, [])
+        result = QProcess.startDetached(executable, [])
+        started = result[0] if isinstance(result, tuple) else bool(result)
         if not started:
             QMessageBox.warning(self, "Launch failed", f"Could not start {command}.")
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        # Keep the QThread alive until its bounded system probes finish.
+        if self.worker and self.worker.isRunning():
+            event.ignore()
+            if not getattr(self, "_close_pending", False):
+                self._close_pending = True
+                self.refresh_button.setEnabled(False)
+                self.refresh_button.setText("Finishing scan before closing…")
+                self.worker.finished.connect(self.close)
+            return
+        event.accept()
 
 def main() -> int:
     app = QApplication(sys.argv)

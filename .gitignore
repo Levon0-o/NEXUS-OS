@@ -28,3 +28,8 @@ build/output/
 *.swp
 *~
 .DS_Store
+
+# Python test and compile artifacts.
+__pycache__/
+*.py[cod]
+*.egg-info/

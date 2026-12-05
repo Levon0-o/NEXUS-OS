@@ -6,8 +6,6 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
-from typing import Iterable
-
 
 def run_command(
     command: list[str], timeout: float = 6.0
@@ -135,8 +133,7 @@ def scan_system() -> dict[str, object]:
         meminfo = ""
 
     tools = {
-        "GameMode": package_installed("gamemode")
-        and executable_available("gamemoded"),
+        "GameMode": package_installed("gamemode"),
         "MangoHud": package_installed("mangohud")
         and executable_available("mangohud"),
         "Vulkan tools": executable_available("vulkaninfo"),
