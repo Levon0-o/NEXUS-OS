@@ -1,0 +1,68 @@
+import os
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+APP_DIR = Path(__file__).resolve().parents[1] / "config/includes.chroot/usr/share/nexus-gaming-hub"
+sys.path.insert(0, str(APP_DIR))
+
+from PyQt6.QtWidgets import QApplication
+import app as gaming_hub
+
+
+TEST_SNAPSHOT = {
+    "cpu": "NEXUS Test CPU",
+    "memory": "4.0 GiB available / 8.0 GiB",
+    "gpus": ["Example Vulkan GPU"],
+    "renderer": "Example OpenGL Renderer",
+    "vulkan_devices": ["Example Vulkan GPU"],
+    "vulkan_status": "Detected",
+    "tools": {
+        "GameMode": True,
+        "MangoHud": True,
+        "Vulkan tools": True,
+        "Vulkan driver package": True,
+        "vkBasalt": False,
+        "Controller test": True,
+    },
+    "controllers": ["js0"],
+}
+
+
+class GamingHubWindowTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.qt_app = QApplication.instance() or QApplication([])
+
+    @patch.object(gaming_hub, "scan_system", return_value=TEST_SNAPSHOT)
+    def test_window_builds_scans_and_navigates(self, _scan):
+        window = gaming_hub.GamingHub()
+        self.assertEqual(window.windowTitle(), "NEXUS Gaming Hub")
+        self.assertEqual(window.stack.count(), 3)
+
+        worker = window.worker
+        self.assertIsNotNone(worker)
+        self.assertTrue(worker.wait(3000))
+        self.qt_app.processEvents()
+
+        gpu_value = window.gpu_value.layout().itemAt(1).widget()
+        self.assertEqual(gpu_value.text(), "Example Vulkan GPU")
+        self.assertEqual(window.steam_button.isEnabled(), bool(__import__("shutil").which("steam")))
+
+        window.change_page(1)
+        self.assertEqual(window.stack.currentIndex(), 1)
+        self.assertEqual(window.page_heading.text(), "Hardware")
+
+        window.change_page(2)
+        self.assertEqual(window.stack.currentIndex(), 2)
+        self.assertEqual(window.page_heading.text(), "Toolkit")
+
+        window.close()
+        self.qt_app.processEvents()
+
+
+if __name__ == "__main__":
+    unittest.main()

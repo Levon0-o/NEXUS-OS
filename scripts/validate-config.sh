@@ -11,7 +11,7 @@ done
 for path in docs/ARCHITECTURE.md docs/BUILDING.md docs/DESIGN.md docs/SECURITY.md docs/ROADMAP.md docs/GAMING.md; do
   [ -f "$path" ] || fail "Missing project document: $path"
 done
-for path in config/includes.chroot/usr/bin/nexus-gaming-hub config/includes.chroot/usr/share/nexus-gaming-hub/app.py config/includes.chroot/usr/share/nexus-gaming-hub/probe.py config/includes.chroot/usr/share/applications/nexus-gaming-hub.desktop config/includes.chroot/usr/share/icons/hicolor/scalable/apps/nexus-gaming-hub.svg tests/test_probe.py; do
+for path in config/includes.chroot/usr/bin/nexus-gaming-hub config/includes.chroot/usr/share/nexus-gaming-hub/app.py config/includes.chroot/usr/share/nexus-gaming-hub/probe.py config/includes.chroot/usr/share/applications/nexus-gaming-hub.desktop config/includes.chroot/usr/share/icons/hicolor/scalable/apps/nexus-gaming-hub.svg tests/test_probe.py tests/test_app.py; do
   [ -f "$path" ] || fail "Missing Gaming Hub source: $path"
 done
 

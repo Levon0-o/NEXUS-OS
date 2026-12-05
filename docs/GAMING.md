@@ -17,6 +17,7 @@ The first native utility is a read-only system overview. It can:
 - Detect GameMode, MangoHud, Vulkan utilities, Mesa Vulkan, vkBasalt and joystick diagnostics.
 - Detect connected joystick device nodes.
 - Launch Steam or Lutris only when already installed.
+- Present long hardware/tool pages inside scrollable views for smaller displays.
 
 The app never runs APT, changes repository configuration, installs drivers, adjusts power profiles, changes Secure Boot, or applies performance tweaks. A future installer workflow must explain each change and request confirmation separately.
 

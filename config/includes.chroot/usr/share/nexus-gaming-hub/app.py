@@ -15,6 +15,7 @@ from PyQt6.QtWidgets import (
     QMainWindow,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
@@ -49,7 +50,12 @@ QPushButton#primary:hover { background: #ca4b59; }
 QLabel#statusGood { color: #8bc7a3; font-weight: 650; }
 QLabel#statusOff { color: #e0b16f; font-weight: 650; }
 QLabel#rule { color: #394453; }
-QScrollArea { border: 0; background: transparent; }
+QScrollArea#pageScroll { border: 0; background: transparent; }
+QScrollBar:vertical { background: #10151c; width: 8px; margin: 3px 1px; }
+QScrollBar::handle:vertical { background: #394655; border-radius: 4px; min-height: 28px; }
+QScrollBar::handle:vertical:hover { background: #536276; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }
 """
 
 
@@ -120,14 +126,23 @@ class GamingHub(QMainWindow):
         content_layout.addLayout(top)
 
         self.stack = QStackedWidget()
-        self.stack.addWidget(self._build_overview())
-        self.stack.addWidget(self._build_hardware())
-        self.stack.addWidget(self._build_tools())
+        self.stack.addWidget(self._wrap_scroll(self._build_overview()))
+        self.stack.addWidget(self._wrap_scroll(self._build_hardware()))
+        self.stack.addWidget(self._wrap_scroll(self._build_tools()))
         content_layout.addWidget(self.stack, 1)
         outer.addWidget(content, 1)
 
         self.setStyleSheet(STYLESHEET)
         self.refresh_scan()
+
+    @staticmethod
+    def _wrap_scroll(page: QWidget) -> QScrollArea:
+        scroll = QScrollArea()
+        scroll.setObjectName("pageScroll")
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setWidget(page)
+        return scroll
 
     def _build_sidebar(self) -> QFrame:
         sidebar = QFrame()
@@ -353,7 +368,8 @@ class GamingHub(QMainWindow):
         value_label.setText(value)
         if detail and layout.count() > 2:
             detail_label = layout.itemAt(2).widget()
-            detail_label.setText(detail)
+            if isinstance(detail_label, QLabel):
+                detail_label.setText(detail)
 
     @staticmethod
     def _set_launcher(button: QPushButton, command: str, label: str) -> None:
@@ -364,8 +380,6 @@ class GamingHub(QMainWindow):
 
     def launch_program(self, command: str) -> None:
         from shutil import which
-        from PyQt6.QtCore import QProcess
-
         executable = which(command)
         if not executable:
             QMessageBox.information(
