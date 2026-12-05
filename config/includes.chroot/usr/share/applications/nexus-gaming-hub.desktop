@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=NEXUS Gaming Hub
+GenericName=Gaming System Overview
+Comment=Inspect graphics support and installed gaming tools
+Exec=nexus-gaming-hub
+Icon=nexus-gaming-hub
+Terminal=false
+Categories=Game;Utility;System;

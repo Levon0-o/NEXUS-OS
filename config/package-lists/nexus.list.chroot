@@ -10,6 +10,10 @@ okular
 kate
 systemsettings
 
+# Python runtime for the native NEXUS desktop utility
+python3
+python3-pyqt6
+
 # Display and hardware integration
 xwayland
 dbus

@@ -6,8 +6,8 @@
 - [x] Add static validation and guarded build entry points
 - [x] Add CI checks for configuration and package resolution
 - [x] Confirm live-build configuration options on a clean Debian 13 CI runner
-- [x] Resolve desktop package dependencies against Debian Trixie
-- [ ] Resolve the new gaming package list in CI
+- [x] Resolve desktop and gaming package dependencies against Debian Trixie
+- [x] Add NEXUS Gaming Hub read-only diagnostics and unit tests
 
 ## Phase 1 — first bootable gaming-first ISO
 
@@ -16,6 +16,7 @@
 - [ ] Boot-test UEFI and BIOS modes in VMs
 - [ ] Verify desktop, network, audio and shutdown
 - [ ] Confirm GameMode and MangoHud launch correctly
+- [ ] Verify NEXUS Gaming Hub launches from the KDE application menu
 
 ## Phase 2 — graphics and controller validation
 

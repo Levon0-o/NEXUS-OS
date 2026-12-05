@@ -1,18 +1,19 @@
 # Changelog
 
-## Unreleased — gaming-first direction
+## Unreleased — NEXUS Gaming Hub
+
+- Added the first native NEXUS Gaming Hub desktop application.
+- Added read-only GPU, OpenGL, Vulkan, memory, gaming-tool and controller detection.
+- Added Steam and Lutris quick launch when those programs are already installed.
+- Added unit tests for hardware-output parsing and safe command execution.
+- Added Python 3 and PyQt6 to the desktop package set.
+- Added CI checks for application syntax and unit tests.
+- The app does not install software, drivers or apply performance settings.
+
+## Gaming-first direction
 
 - Repositioned NEXUS OS as gaming-first while retaining a normal KDE desktop for everyday use.
 - Added a dedicated gaming package list with GameMode, MangoHud, Vulkan tools, Mesa Vulkan drivers, vkBasalt and joystick diagnostics.
 - Enabled Debian contrib and non-free as available APT components without selecting proprietary applications or drivers by default.
 - Expanded CI and package validation to cover every live-build package list.
 - Documented opt-in launcher, multiarch, NVIDIA-driver and Gamescope plans.
-
-## Foundation validation
-
-- Added Debian 13 CI for shell syntax, live-build option validation and APT dependency simulation.
-- Corrected the obsolete PolicyKit package entry and removed a redundant firmware metapackage.
-- Expanded the initial firmware set for common Realtek, Intel, Broadcom, Atheros and graphics devices.
-- Added deterministic regeneration of live-build's generated configuration files.
-- Added SHA-256 checksums for produced ISO artifacts.
-- Kept ISO build, VM boot, installation and physical hardware support explicitly unverified.
