@@ -14,6 +14,7 @@ def run_command(
     try:
         completed = subprocess.run(
             command,
+            shell=False,
             check=False,
             capture_output=True,
             text=True,
