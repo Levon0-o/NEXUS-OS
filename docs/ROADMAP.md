@@ -5,8 +5,8 @@
 - [x] Establish Debian live-build repository structure
 - [x] Add static validation and guarded build entry points
 - [x] Add CI checks for configuration and package resolution
-- [ ] Confirm the first clean live-build configuration on CI
-- [ ] Resolve all packages and dependencies against Debian stable
+- [x] Confirm live-build configuration options on a clean Debian 13 CI runner
+- [x] Resolve the declared package set and dependencies against Debian Trixie
 
 ## Phase 1 — first bootable ISO
 

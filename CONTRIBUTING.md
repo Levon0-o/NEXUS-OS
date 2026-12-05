@@ -15,9 +15,18 @@ NEXUS OS is experimental. Prefer small, reviewable changes and make test status 
 
 ## Before submitting
 
+Run the static checks on any machine with a POSIX shell:
+
 ```sh
 bash scripts/validate-config.sh
 git diff --check
 ```
 
-Static validation is not a substitute for a successful image build and VM test.
+On Debian 13 with the `main` and `non-free-firmware` archive areas enabled, also run:
+
+```sh
+bash scripts/validate-packages.sh
+lb config --validate
+```
+
+GitHub Actions runs these checks automatically for pushes and pull requests. Static validation and package simulation are not substitutes for a successful image build and VM test.
