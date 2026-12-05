@@ -327,7 +327,7 @@ def export_system_report(
         kernel_release=kernel_release,
     )
     Path(path).write_text(
-        json.dumps(report, indent=2, ensure_ascii=False) + "\\n",
+        json.dumps(report, indent=2, ensure_ascii=False) + chr(10),
         encoding="utf-8",
     )
 
