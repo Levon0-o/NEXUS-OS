@@ -2,6 +2,7 @@
 kde-plasma-desktop
 plasma-nm
 plasma-discover
+kde-config-updates
 sddm
 sddm-theme-breeze
 konsole
@@ -11,6 +12,10 @@ okular
 kate
 systemsettings
 power-profiles-daemon
+
+# Installer and its Debian-maintained module/configuration baseline
+calamares
+calamares-settings-debian
 
 # Debian Live runtime: boot, first-boot session configuration and live user
 live-boot
