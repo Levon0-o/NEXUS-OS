@@ -1,6 +1,6 @@
+import importlib.util
 import json
 import os
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,10 +12,18 @@ APP_DIR = (
     Path(__file__).resolve().parents[1]
     / "config/includes.chroot/usr/share/nexus-welcome"
 )
-sys.path.insert(0, str(APP_DIR))
+SPEC = importlib.util.spec_from_file_location(
+    "nexus_welcome_app",
+    APP_DIR / "app.py",
+)
+if SPEC is None or SPEC.loader is None:
+    raise RuntimeError("Could not load the NEXUS Welcome application module.")
+welcome = importlib.util.module_from_spec(SPEC)
+sys_modules = __import__("sys").modules
+sys_modules[SPEC.name] = welcome
+SPEC.loader.exec_module(welcome)
 
-from PyQt6.QtWidgets import QApplication, QMessageBox
-import app as welcome
+from PyQt6.QtWidgets import QApplication
 
 
 class FirstRunStateTests(unittest.TestCase):
@@ -95,9 +103,8 @@ class WelcomeWindowTests(unittest.TestCase):
     @patch.object(welcome.shutil, "which", return_value="/usr/bin/test-app")
     def test_window_exposes_all_four_setup_actions(self, _which):
         with tempfile.TemporaryDirectory() as temporary:
-            window = welcome.WelcomeWindow(
-                Path(temporary) / "first-run.json"
-            )
+            marker = Path(temporary) / "first-run.json"
+            window = welcome.WelcomeWindow(marker)
             self.assertEqual(window.windowTitle(), "NEXUS Welcome")
             self.assertEqual(
                 set(window.action_buttons),
@@ -106,14 +113,9 @@ class WelcomeWindowTests(unittest.TestCase):
             for button in window.action_buttons.values():
                 self.assertTrue(button.isEnabled())
 
-            with patch.object(welcome.QMessageBox, "warning"):
-                window.finish_setup()
+            window.finish_setup()
 
-            self.assertTrue(
-                welcome.setup_is_complete(
-                    Path(temporary) / "first-run.json"
-                )
-            )
+            self.assertTrue(welcome.setup_is_complete(marker))
             self.assertFalse(window.finish_button.isEnabled())
             self.assertEqual(window.finish_button.text(), "Setup complete")
 
