@@ -57,6 +57,7 @@ boot_one() {
     if ! kill -0 "$qemu_pid" 2>/dev/null; then
       wait "$qemu_pid" || true
       qemu_pid=""
+      cp "$log" "$outdir/$mode-serial.log"
       tail -n 80 "$log" >&2 || true
       fail "$mode QEMU exited before the graphical display manager started."
     fi
@@ -66,6 +67,7 @@ boot_one() {
   done
 
   if [ "$reached_graphics" -ne 1 ]; then
+    cp "$log" "$outdir/$mode-serial.log"
     tail -n 100 "$log" >&2 || true
     fail "$mode boot did not reach the graphical target/display manager within 300 seconds."
   fi

@@ -75,11 +75,25 @@ jobs:
               (cd build/output && sha256sum -c SHA256SUMS)
             '
 
-      - name: Upload ISO, checksum and boot logs
+      - name: Upload boot diagnostics separately
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-os-boot-diagnostics
+          path: |
+            build/output/boot-test.log
+            build/output/*-serial.log
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload ISO, checksum and build log
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: nexus-os-first-bootable-iso
-          path: build/output/
+          path: |
+            build/output/*.iso
+            build/output/SHA256SUMS
+            build/output/build.log
           if-no-files-found: warn
           retention-days: 7
