@@ -7,7 +7,7 @@ iso=${1:-}
 [ -n "$iso" ] || fail "Pass the ISO path as the first argument."
 [ -f "$iso" ] || fail "ISO file does not exist: $iso"
 
-for command_name in qemu-system-x86_64 timeout grep awk; do
+for command_name in qemu-system-x86_64 grep awk sleep cp tail mktemp; do
   command -v "$command_name" >/dev/null 2>&1 || fail "Missing test utility: $command_name"
 done
 
@@ -47,10 +47,10 @@ boot_one() {
   qemu_pid=$!
 
   elapsed=0
-  reached_graphics=0
+  reached_sddm=0
   while [ "$elapsed" -lt 300 ]; do
     if grep -Eiq 'Started sddm.service|Started.*Simple Desktop Display Manager' "$log"; then
-      reached_graphics=1
+      reached_sddm=1
       break
     fi
 
@@ -59,14 +59,14 @@ boot_one() {
       qemu_pid=""
       cp "$log" "$outdir/$mode-serial.log"
       tail -n 80 "$log" >&2 || true
-      fail "$mode QEMU exited before the graphical display manager started."
+      fail "$mode QEMU exited before the SDDM started."
     fi
 
     sleep 2
     elapsed=$((elapsed + 2))
   done
 
-  if [ "$reached_graphics" -ne 1 ]; then
+  if [ "$reached_sddm" -ne 1 ]; then
     cp "$log" "$outdir/$mode-serial.log"
     tail -n 100 "$log" >&2 || true
     fail "$mode boot did not reach the SDDM display manager within 300 seconds."
@@ -102,4 +102,4 @@ boot_one uefi q35,accel=tcg \
   -drive "if=pflash,format=raw,readonly=on,file=$ovmf_code" \
   -drive "if=pflash,format=raw,file=$tmpdir/OVMF_VARS.fd"
 
-printf 'BIOS and UEFI boot tests passed. This verifies boot to the graphical target, not physical hardware compatibility.\n'
+printf 'BIOS and UEFI boot tests passed: SDDM started in both modes. Physical hardware compatibility remains unverified.\n'
