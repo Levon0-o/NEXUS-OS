@@ -10,6 +10,7 @@ ark
 okular
 kate
 systemsettings
+power-profiles-daemon
 
 # Debian Live runtime: boot, first-boot session configuration and live user
 live-boot

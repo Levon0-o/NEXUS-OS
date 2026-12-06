@@ -1,5 +1,6 @@
 # NEXUS OS gaming foundation
-# These are runtime tools and open driver components, not game launchers.
+# GameMode requests reversible per-game optimisations.
+# MangoHud and vkBasalt remain opt-in overlays/effects.
 gamemode
 mangohud
 vulkan-tools

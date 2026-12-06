@@ -1,0 +1,6 @@
+#!/usr/bin/python3
+import sys
+sys.path.insert(0, "/usr/share/nexus-gaming-hub")
+from performance import main
+if __name__ == "__main__":
+    raise SystemExit(main())
