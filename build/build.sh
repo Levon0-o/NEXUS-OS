@@ -18,8 +18,15 @@ bash build/configure.sh
 printf 'Starting live-build in %s\n' "$repo_root"
 lb build
 
-iso=$(find binary -maxdepth 1 -type f -name '*.iso' -print -quit)
-[ -n "$iso" ] || fail "live-build returned without producing an ISO."
+# live-build writes the final image relative to the build root on some
+# versions, while intermediate outputs live under binary/. Search both.
+iso=$(find . -maxdepth 2 -type f -name '*.iso' \
+  ! -path './build/output/*' -print -quit)
+[ -n "$iso" ] || {
+  printf 'No ISO found after live-build. Candidate files:\n' >&2
+  find . -maxdepth 2 -type f -printf '%p (%s bytes)\n' | sort >&2
+  fail "live-build completed without leaving an ISO in the repository build tree."
+}
 
 mkdir -p build/output
 iso_name=$(basename "$iso")
