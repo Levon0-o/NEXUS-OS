@@ -3,7 +3,7 @@ set -eu
 
 CALAMARES=/usr/bin/calamares
 if [ ! -x "$CALAMARES" ]; then
-  printf 'NEXUS Installer: Calamares is not installed.\\n' >&2
+  printf 'NEXUS Installer: Calamares is not installed.\n' >&2
   exit 127
 fi
 
@@ -12,7 +12,7 @@ if [ "$(id -u)" -eq 0 ]; then
 fi
 
 if ! command -v pkexec >/dev/null 2>&1; then
-  printf 'NEXUS Installer: pkexec is unavailable; cannot request installer privileges.\\n' >&2
+  printf 'NEXUS Installer: pkexec is unavailable; cannot request installer privileges.\n' >&2
   exit 127
 fi
 
