@@ -47,8 +47,9 @@ jobs:
             config/includes.chroot/usr/bin/nexus-welcome
           python3 -m py_compile config/includes.chroot/usr/share/nexus-gaming-hub/*.py
           python3 -m py_compile config/includes.chroot/usr/bin/nexus-gaming-hub
+          python3 -m py_compile config/includes.chroot/usr/bin/nexus-game
           python3 -m py_compile config/includes.chroot/usr/share/nexus-welcome/*.py
-          python3 -m py_compile tests/test_probe.py tests/test_app.py tests/test_welcome.py
+          python3 -m py_compile tests/test_probe.py tests/test_app.py tests/test_welcome.py tests/test_performance.py
           desktop-file-validate config/includes.chroot/usr/share/applications/nexus-gaming-hub.desktop
           desktop-file-validate config/includes.chroot/usr/share/applications/nexus-welcome.desktop
           desktop-file-validate config/includes.chroot/etc/xdg/autostart/nexus-welcome.desktop

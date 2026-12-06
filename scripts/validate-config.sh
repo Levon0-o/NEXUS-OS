@@ -11,10 +11,10 @@ done
 for path in docs/ARCHITECTURE.md docs/BUILDING.md docs/DESIGN.md docs/SECURITY.md docs/ROADMAP.md docs/GAMING.md docs/WELCOME.md; do
   [ -f "$path" ] || fail "Missing project document: $path"
 done
-for path in config/includes.chroot/usr/bin/nexus-gaming-hub config/includes.chroot/usr/share/nexus-gaming-hub/app.py config/includes.chroot/usr/share/nexus-gaming-hub/probe.py config/includes.chroot/usr/share/applications/nexus-gaming-hub.desktop config/includes.chroot/usr/share/icons/hicolor/scalable/apps/nexus-gaming-hub.svg tests/test_probe.py tests/test_app.py; do
+for path in config/includes.chroot/usr/bin/nexus-gaming-hub config/includes.chroot/usr/share/nexus-gaming-hub/app.py config/includes.chroot/usr/share/nexus-gaming-hub/probe.py config/includes.chroot/usr/share/nexus-gaming-hub/performance.py config/includes.chroot/usr/share/applications/nexus-gaming-hub.desktop config/includes.chroot/usr/share/icons/hicolor/scalable/apps/nexus-gaming-hub.svg tests/test_probe.py tests/test_app.py tests/test_performance.py; do
   [ -f "$path" ] || fail "Missing Gaming Hub source: $path"
 done
-for path in config/includes.chroot/usr/bin/nexus-welcome config/includes.chroot/usr/share/nexus-welcome/app.py config/includes.chroot/usr/share/applications/nexus-welcome.desktop config/includes.chroot/etc/xdg/autostart/nexus-welcome.desktop tests/test_welcome.py; do
+for path in config/includes.chroot/usr/bin/nexus-welcome config/includes.chroot/usr/bin/nexus-game config/includes.chroot/usr/share/nexus-welcome/app.py config/includes.chroot/usr/share/applications/nexus-welcome.desktop config/includes.chroot/etc/xdg/autostart/nexus-welcome.desktop tests/test_welcome.py; do
   [ -f "$path" ] || fail "Missing NEXUS Welcome source: $path"
 done
 
@@ -26,7 +26,7 @@ grep -q -- '--distribution trixie' auto/config || fail "Expected Debian Trixie t
 grep -q -- '--architectures amd64' auto/config || fail "Expected amd64 target."
 grep -q -- '--checksums sha256' auto/config || fail "Expected SHA-256 image checksums."
 grep -q -- '--bootappend-live' auto/config || fail "Expected explicit live boot arguments."
-for package in live-boot live-config live-config-systemd live-tools user-setup plasma-discover; do
+for package in live-boot live-config live-config-systemd live-tools user-setup plasma-discover power-profiles-daemon; do
   grep -q "^$package$" config/package-lists/nexus.list.chroot || fail "Missing required desktop/live package: $package"
 done
 grep -q -- '--archive-areas "main contrib non-free non-free-firmware"' auto/config || fail "Expected documented Debian archive components."

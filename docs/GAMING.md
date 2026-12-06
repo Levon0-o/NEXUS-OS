@@ -2,48 +2,45 @@
 
 ## Product decision
 
-NEXUS OS is gaming-first, not gaming-only. The main release targets desktop and laptop PC players who still need a normal Linux desktop for everyday tasks. KDE Plasma remains the default environment.
+NEXUS OS is gaming-first, not gaming-only. KDE Plasma remains the default environment for desktop and laptop PCs.
 
-A separate controller-first / TV-style session may be explored later. It must not replace the normal desktop or be advertised as SteamOS-compatible until input handling, suspend/resume, display scaling and hardware support have been tested.
+A controller-first / TV-style session may be explored separately. It must not replace the normal desktop or be advertised as SteamOS-compatible until input handling, suspend/resume, display scaling and hardware support have been tested.
 
 ## NEXUS Gaming Hub
 
-The first native utility is a read-only system overview. It can:
+The native Gaming Hub provides read-only PCI graphics-device detection, OpenGL/Vulkan reporting, system memory information, driver-exposed GPU telemetry, controller discovery and privacy-limited local JSON support reports.
 
-- Identify PCI display devices using `lspci`.
-- Report the active OpenGL renderer when the current session exposes it.
-- Enumerate Vulkan devices when `vulkaninfo` is available.
-- Show a compact system memory summary.
-- Show GPU temperature/utilisation/VRAM only when a supported NVIDIA driver or AMD sysfs telemetry interface provides real values.
-- Detect GameMode, MangoHud, Vulkan utilities, Mesa Vulkan, vkBasalt and joystick diagnostics.
-- Detect connected joystick device nodes.
-- Launch Steam or Lutris only when already installed.
-- Present long hardware/tool pages inside scrollable views for smaller displays.
-- Export a local JSON support report containing CPU/GPU, kernel, graphics API, telemetry, controller and tool-status details. Export requires a user-selected file path and excludes usernames, hostnames, IP addresses and file paths; nothing is uploaded.
+Its Performance page supports user-selected game launches through the NEXUS Performance Engine. It does not run APT, install drivers, change Secure Boot, overclock hardware, alter fan curves, kill background processes or disable system services.
 
-The app never runs APT, changes repository configuration, installs drivers, adjusts power profiles, changes Secure Boot, or applies performance tweaks. A future installer workflow must explain each change and request confirmation separately.
+## NEXUS Performance Engine
 
-## Included gaming foundation
+The engine composes launch-time integrations without a shell:
 
-The initial gaming package list contains GameMode, MangoHud, Vulkan loader and tools, Mesa Vulkan drivers, vkBasalt and joystick utilities. These provide tooling and part of the graphics stack; they do not prove a particular GPU driver works, make every game compatible, or guarantee higher frame rates.
+- GameMode requests its reversible optimisations for the lifetime of the game process.
+- When Debian Power Profiles Daemon exposes a performance profile, powerprofilesctl launch holds it only while the launched game is running; the daemon releases the hold when the process exits.
+- NVIDIA PRIME and AMD DRI_PRIME are exposed only when the corresponding hybrid GPU arrangement is detected.
+- MangoHud is an optional per-game overlay.
+- Gamescope is an optional fullscreen/scaling wrapper when installed; it is not pulled into the base image from Backports.
+- ZRAM status is reported when a device is already present. NEXUS does not create or resize swap devices automatically.
 
-## Not bundled as defaults yet
+Steam launch example:
 
-- Steam and Proton
-- Lutris and other third-party game launchers
-- Proprietary NVIDIA driver packages
-- Gamescope and a Steam Big Picture / controller-first session
+~~~text
+nexus-game --mangohud -- %command%
+~~~
 
-Steam is available as Debian's `steam-installer` package in `contrib`, but amd64 users need i386 multiarch libraries for many Steam games. Gamescope is currently in Trixie Backports, not the main Trixie Stable suite. These pieces should be introduced through a tested setup flow rather than improvised into the first image.
+The wrapper uses fixed argv arrays and shell=False. Game arguments are passed as arguments, not interpreted as shell syntax. Explicitly requested but unavailable integrations produce an error.
 
 ## GPU support strategy
 
-- **AMD:** use the kernel's amdgpu driver and Mesa userspace stack where supported.
-- **Intel:** use the in-kernel Intel graphics driver and Mesa userspace stack where supported.
-- **NVIDIA:** provide a separately tested path for Debian's proprietary NVIDIA driver. Driver/kernel-module compatibility and Secure Boot need validation.
+- AMD: use the kernel's amdgpu driver and Mesa userspace stack where supported.
+- Intel: use the in-kernel Intel graphics driver and Mesa userspace stack where supported.
+- NVIDIA: provide a separately tested path for Debian's proprietary NVIDIA driver. Driver/kernel-module compatibility and Secure Boot need validation.
 
-Do not claim equal support for every GPU generation. The project needs a tested hardware matrix before release.
+Do not claim equal support for every GPU generation. A tested hardware matrix is required before release.
 
 ## Performance policy
 
-NEXUS OS must not apply aggressive CPU, GPU, fan or power settings globally. GameMode is designed to respond to game requests; any future system tuning must be reversible, observable and opt-in. Do not silently disable security features or background services for claimed performance gains.
+NEXUS does not globally force CPU governors, clocks, GPU performance levels, fan curves or power profiles. Performance settings are applied only for a user-selected game and only through supported system interfaces.
+
+The engine deliberately avoids overclocking, arbitrary process priority changes, kernel-parameter tweaks, service disabling and claims of guaranteed FPS gains. Performance improvements must be measured on actual hardware.

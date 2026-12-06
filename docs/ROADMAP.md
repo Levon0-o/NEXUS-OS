@@ -5,14 +5,13 @@
 - [x] Establish Debian live-build repository structure
 - [x] Add static validation and guarded build entry points
 - [x] Add CI checks for configuration and package resolution
-- [x] Confirm live-build configuration options on a clean Debian 13 CI runner
 - [x] Resolve desktop and gaming package dependencies against Debian Trixie
 - [x] Add NEXUS Gaming Hub read-only diagnostics and unit tests
 - [x] Add explicit local hardware-report export
+- [x] Add NEXUS Welcome first-run experience
 
 ## Phase 1 — first bootable gaming-first ISO
 
-- [x] Add an isolated GitHub Actions ISO build workflow
 - [ ] Build in a clean Debian 13 environment
 - [ ] Publish build logs and checksums
 - [ ] Boot-test UEFI and BIOS modes in VMs
@@ -24,30 +23,41 @@
 
 - [ ] Test Intel and AMD Mesa Vulkan paths
 - [ ] Test supported NVIDIA driver installation and Secure Boot behavior
+- [ ] Test hybrid GPU offload on real Intel/NVIDIA and Intel/AMD hardware
 - [ ] Test gamepad detection and mapping
 - [ ] Create a documented hardware compatibility matrix
 
-## Phase 3 — launcher and game setup
+## Phase 3 — NEXUS Performance Engine
+
+- [x] Add per-game GameMode launch wrapping
+- [x] Hold a supported performance power profile only for the game process lifetime
+- [x] Add opt-in MangoHud and Gamescope wrappers
+- [x] Add hardware-gated NVIDIA/AMD hybrid GPU offload options
+- [x] Add Steam-compatible nexus-game wrapper
+- [ ] Benchmark default vs NEXUS game launch on representative hardware
+- [ ] Validate profile hold release on normal exit and forced game exit
+
+## Phase 4 — launcher and game setup
 
 - [ ] Implement an opt-in Steam / Proton setup path with i386 multiarch
 - [ ] Evaluate Lutris and other launchers
 - [ ] Evaluate Gamescope from Trixie Backports with explicit package pinning
 - [ ] Build NEXUS Gaming Setup with explain-before-change behavior
 
-## Phase 4 — NEXUS desktop
+## Phase 5 — NEXUS desktop
 
 - [x] Welcome and first-run experience with per-user state
 - [ ] Settings integration beyond standard KDE modules
 - [ ] Update interface with a verified update path
 - [ ] System monitor using real operating-system metrics
 
-## Phase 5 — optional console-style experience
+## Phase 6 — optional console-style experience
 
 - [ ] Prototype controller-first / TV session separately from KDE desktop
 - [ ] Test suspend/resume, display scaling and controller navigation
 - [ ] Do not make it the default session before broad hardware testing
 
-## Phase 6 — release engineering
+## Phase 7 — release engineering
 
 - [ ] Reproducible build investigation
 - [ ] Signed checksums and release provenance
