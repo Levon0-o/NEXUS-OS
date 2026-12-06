@@ -1,0 +1,87 @@
+from pathlib import Path
+import unittest
+
+import yaml
+
+
+ROOT = Path(__file__).resolve().parents[1]
+INCLUDES = ROOT / "config/includes.chroot"
+CALAMARES = INCLUDES / "etc/calamares"
+PACKAGES = (ROOT / "config/package-lists/nexus.list.chroot").read_text(encoding="utf-8")
+
+
+class InstallerConfigurationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.settings = yaml.safe_load(
+            (CALAMARES / "settings.conf").read_text(encoding="utf-8")
+        )
+        cls.partition = yaml.safe_load(
+            (CALAMARES / "modules/partition.conf").read_text(encoding="utf-8")
+        )
+        cls.welcome = yaml.safe_load(
+            (CALAMARES / "modules/welcome.conf").read_text(encoding="utf-8")
+        )
+        cls.branding = yaml.safe_load(
+            (CALAMARES / "branding/nexus/branding.desc").read_text(encoding="utf-8")
+        )
+
+    def test_installer_packages_are_in_the_image(self):
+        packages = {line.strip() for line in PACKAGES.splitlines() if line.strip() and not line.lstrip().startswith("#")}
+        self.assertIn("calamares", packages)
+        self.assertIn("calamares-settings-debian", packages)
+
+    def test_calamares_sequence_contains_debian_live_install_modules(self):
+        sequence = self.settings["sequence"]
+        self.assertEqual(len(sequence), 3)
+        self.assertIn("partition", sequence[0]["show"])
+        self.assertIn("summary", sequence[0]["show"])
+        execution = sequence[1]["exec"]
+        for module in (
+            "partition", "mount", "unpackfs", "sources-media",
+            "machineid", "fstab", "users", "displaymanager",
+            "networkcfg", "bootloader-config", "grubcfg", "bootloader",
+            "packages", "initramfs", "sources-media-unmount",
+            "sources-final", "umount",
+        ):
+            self.assertIn(module, execution)
+        self.assertEqual(sequence[2]["show"], ["finished"])
+
+    def test_install_requires_confirmation_and_normal_chroot_mode(self):
+        self.assertIs(self.settings["prompt-install"], True)
+        self.assertIs(self.settings["dont-chroot"], False)
+        self.assertIs(self.settings["oem-setup"], False)
+        self.assertEqual(self.settings["branding"], "nexus")
+        self.assertEqual(self.settings["uploadServer"]["type"], "none")
+
+    def test_partitioning_has_no_preselected_destructive_action(self):
+        self.assertEqual(self.partition["initialPartitioningChoice"], "none")
+        self.assertTrue(self.partition["allowManualPartitioning"])
+
+    def test_installer_branding_is_nexus(self):
+        strings = self.branding["strings"]
+        self.assertEqual(self.branding["componentName"], "nexus")
+        self.assertEqual(strings["productName"], "NEXUS OS")
+        self.assertEqual(strings["bootloaderEntryName"], "NEXUS OS")
+        self.assertEqual(self.branding["uploadServer"]["type"], "none")
+
+    def test_live_package_cleanup_module_is_scheduled(self):
+        self.assertIn("calamares-settings-debian", PACKAGES)
+        self.assertIn("packages", self.settings["sequence"][1]["exec"])
+
+    def test_unattended_upgrades_are_not_enabled_by_package_selection(self):
+        packages = {line.strip() for line in PACKAGES.splitlines() if line.strip() and not line.lstrip().startswith("#")}
+        self.assertNotIn("unattended-upgrades", packages)
+
+    def test_nexus_launcher_and_debian_brand_launcher_override_exist(self):
+        launcher = INCLUDES / "usr/bin/nexus-installer"
+        desktop = INCLUDES / "usr/share/applications/nexus-installer.desktop"
+        hidden = INCLUDES / "usr/share/applications/calamares-install-debian.desktop"
+        self.assertTrue(launcher.is_file())
+        self.assertTrue(desktop.is_file())
+        self.assertTrue(hidden.is_file())
+        self.assertIn("Hidden=true", hidden.read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()
