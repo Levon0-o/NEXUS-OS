@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import shlex
 import sys
 from pathlib import Path
 
@@ -9,6 +11,8 @@ from PyQt6.QtCore import QProcess, QThread, Qt, pyqtSignal
 from PyQt6.QtGui import QCloseEvent, QFont
 from PyQt6.QtWidgets import (
     QApplication,
+    QCheckBox,
+    QComboBox,
     QFileDialog,
     QFrame,
     QGridLayout,
@@ -16,6 +20,7 @@ from PyQt6.QtWidgets import (
     QLabel,
     QMainWindow,
     QMessageBox,
+    QLineEdit,
     QPushButton,
     QScrollArea,
     QStackedWidget,
@@ -24,6 +29,7 @@ from PyQt6.QtWidgets import (
 )
 
 from probe import export_system_report, scan_system
+from performance import build_launch_plan, get_performance_status, start_game
 
 
 APP_NAME = "NEXUS Gaming Hub"
@@ -89,7 +95,9 @@ class ScanWorker(QThread):
     completed = pyqtSignal(object)
 
     def run(self) -> None:
-        self.completed.emit(scan_system())
+        snapshot = scan_system()
+        snapshot["performance"] = get_performance_status()
+        self.completed.emit(snapshot)
 
 
 class GamingHub(QMainWindow):
@@ -99,6 +107,7 @@ class GamingHub(QMainWindow):
         self.resize(1120, 760)
         self.setMinimumSize(900, 620)
         self.snapshot: dict[str, object] = {}
+        self.performance_status: dict[str, object] = {}
         self.worker: ScanWorker | None = None
         self.nav_buttons: list[QPushButton] = []
 
@@ -135,6 +144,7 @@ class GamingHub(QMainWindow):
         self.stack.addWidget(self._wrap_scroll(self._build_overview()))
         self.stack.addWidget(self._wrap_scroll(self._build_hardware()))
         self.stack.addWidget(self._wrap_scroll(self._build_tools()))
+        self.stack.addWidget(self._wrap_scroll(self._build_performance()))
         content_layout.addWidget(self.stack, 1)
         outer.addWidget(content, 1)
 
@@ -167,7 +177,7 @@ class GamingHub(QMainWindow):
         layout.addLayout(brand)
         layout.addSpacing(25)
 
-        for text, index in (("Overview", 0), ("Hardware", 1), ("Toolkit", 2)):
+        for text, index in (("Overview", 0), ("Hardware", 1), ("Toolkit", 2), ("Performance", 3)):
             button = QPushButton(text)
             button.setObjectName("nav")
             button.setCheckable(True)
@@ -178,7 +188,7 @@ class GamingHub(QMainWindow):
 
         layout.addStretch(1)
         layout.addWidget(make_label("GAMING-FIRST\nDESKTOP LINUX", "eyebrow"))
-        layout.addWidget(make_label("System checks are read-only. No drivers, packages or tuning settings are changed by this app.", "muted"))
+        layout.addWidget(make_label("Performance controls are opt-in and limited to the selected game. No permanent tuning or driver changes.", "muted"))
         return sidebar
 
     def _build_overview(self) -> QWidget:
@@ -300,9 +310,208 @@ class GamingHub(QMainWindow):
         layout.addStretch(1)
         return page
 
+    def _build_performance(self) -> QWidget:
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(13)
+        layout.addWidget(make_label("NEXUS Performance Engine", "pageTitle"))
+        layout.addWidget(make_label(
+            "Launch games with supported optimisations. Any performance power profile is held only while that game runs.",
+            "bodyText",
+        ))
+
+        status_panel = QFrame()
+        status_panel.setObjectName("panel")
+        status_layout = QVBoxLayout(status_panel)
+        status_layout.setContentsMargins(16, 14, 16, 14)
+        status_layout.setSpacing(8)
+        status_layout.addWidget(make_label("DETECTED INTEGRATIONS", "cardTitle"))
+        self.performance_status_labels: dict[str, QLabel] = {}
+        for key, title in (
+            ("gamemode", "GameMode"),
+            ("power", "Performance power profile"),
+            ("mangohud", "MangoHud"),
+            ("gamescope", "Gamescope"),
+            ("zram", "ZRAM memory device"),
+        ):
+            line = QHBoxLayout()
+            line.addWidget(make_label(title, "cardValue"))
+            line.addStretch(1)
+            label = make_label("Scanning…", "muted")
+            line.addWidget(label)
+            status_layout.addLayout(line)
+            self.performance_status_labels[key] = label
+        layout.addWidget(status_panel)
+
+        game_panel = QFrame()
+        game_panel.setObjectName("panel")
+        game_layout = QVBoxLayout(game_panel)
+        game_layout.setContentsMargins(16, 14, 16, 14)
+        game_layout.setSpacing(10)
+        game_layout.addWidget(make_label("GAME LAUNCH PROFILE", "cardTitle"))
+
+        executable_row = QHBoxLayout()
+        self.game_path_input = QLineEdit()
+        self.game_path_input.setPlaceholderText("Select a native game executable…")
+        executable_row.addWidget(self.game_path_input, 1)
+        browse_button = QPushButton("Browse")
+        browse_button.clicked.connect(self.browse_game)
+        executable_row.addWidget(browse_button)
+        game_layout.addLayout(executable_row)
+
+        self.game_args_input = QLineEdit()
+        self.game_args_input.setPlaceholderText("Optional game arguments")
+        game_layout.addWidget(self.game_args_input)
+
+        options_row = QHBoxLayout()
+        self.gamemode_check = QCheckBox("GameMode")
+        self.gamemode_check.setChecked(True)
+        options_row.addWidget(self.gamemode_check)
+        self.mangohud_check = QCheckBox("MangoHud overlay")
+        options_row.addWidget(self.mangohud_check)
+        self.gamescope_check = QCheckBox("Gamescope")
+        options_row.addWidget(self.gamescope_check)
+        options_row.addStretch(1)
+        game_layout.addLayout(options_row)
+
+        gpu_row = QHBoxLayout()
+        gpu_row.addWidget(make_label("GPU selection", "cardTitle"))
+        self.gpu_mode_combo = QComboBox()
+        self.gpu_mode_combo.addItem("Automatic", "auto")
+        gpu_row.addWidget(self.gpu_mode_combo)
+        gpu_row.addStretch(1)
+        game_layout.addLayout(gpu_row)
+
+        launch_row = QHBoxLayout()
+        launch_row.addStretch(1)
+        self.launch_game_button = QPushButton("Launch with NEXUS Boost")
+        self.launch_game_button.setObjectName("primary")
+        self.launch_game_button.clicked.connect(self.launch_selected_game)
+        launch_row.addWidget(self.launch_game_button)
+        game_layout.addLayout(launch_row)
+        layout.addWidget(game_panel)
+
+        steam_panel = QFrame()
+        steam_panel.setObjectName("hero")
+        steam_layout = QVBoxLayout(steam_panel)
+        steam_layout.setContentsMargins(16, 13, 16, 13)
+        steam_layout.setSpacing(6)
+        steam_layout.addWidget(make_label("STEAM LAUNCH OPTION", "eyebrow"))
+        steam_layout.addWidget(make_label(
+            "Put this in a game's Steam launch options to use NEXUS GameMode and supported performance-profile handling:",
+            "bodyText",
+        ))
+        command_row = QHBoxLayout()
+        command_row.addWidget(make_label("nexus-game -- %command%", "cardValue"), 1)
+        copy_button = QPushButton("Copy")
+        copy_button.clicked.connect(
+            lambda: QApplication.clipboard().setText("nexus-game -- %command%")
+        )
+        command_row.addWidget(copy_button)
+        steam_layout.addLayout(command_row)
+        layout.addWidget(steam_panel)
+        layout.addWidget(make_label(
+            "No overclocking, fan-curve changes, process killing or service disabling. Gamescope and MangoHud remain optional.",
+            "muted",
+        ))
+        layout.addStretch(1)
+        return page
+
+    def _apply_performance_status(self, status: dict[str, object]) -> None:
+        self.performance_status = status
+        values = {
+            "gamemode": "Available" if status.get("gamemode_available") else "Not installed",
+            "power": (
+                f"Available · {status.get('active_power_profile', 'unknown')} active"
+                if status.get("power_profile_available")
+                else "No supported performance profile"
+            ),
+            "mangohud": "Available" if status.get("mangohud_available") else "Not installed",
+            "gamescope": "Available" if status.get("gamescope_available") else "Optional · not installed",
+            "zram": (
+                ", ".join(status.get("zram_devices", []))
+                if status.get("zram_active")
+                else "Not detected"
+            ),
+        }
+        flags = {
+            "gamemode": bool(status.get("gamemode_available")),
+            "power": bool(status.get("power_profile_available")),
+            "mangohud": bool(status.get("mangohud_available")),
+            "gamescope": bool(status.get("gamescope_available")),
+            "zram": bool(status.get("zram_active")),
+        }
+        for key, value in values.items():
+            label = self.performance_status_labels[key]
+            label.setText(str(value))
+            label.setObjectName("statusGood" if flags[key] else "statusOff")
+            label.style().unpolish(label)
+            label.style().polish(label)
+
+        self.gamemode_check.setEnabled(flags["gamemode"])
+        self.gamemode_check.setChecked(flags["gamemode"])
+        self.mangohud_check.setEnabled(flags["mangohud"])
+        self.gamescope_check.setEnabled(flags["gamescope"])
+
+        current = self.gpu_mode_combo.currentData()
+        self.gpu_mode_combo.clear()
+        labels = {
+            "auto": "Automatic",
+            "nvidia": "NVIDIA PRIME offload",
+            "amd": "AMD PRIME offload",
+        }
+        for mode in status.get("gpu_modes", ["auto"]):
+            self.gpu_mode_combo.addItem(labels.get(str(mode), str(mode)), str(mode))
+        index = self.gpu_mode_combo.findData(current)
+        if index >= 0:
+            self.gpu_mode_combo.setCurrentIndex(index)
+
+    def browse_game(self) -> None:
+        filename, _filter = QFileDialog.getOpenFileName(
+            self,
+            "Select game executable",
+            str(Path.home()),
+            "Executable files (*)",
+        )
+        if filename:
+            self.game_path_input.setText(filename)
+
+    def launch_selected_game(self) -> None:
+        executable = self.game_path_input.text().strip()
+        if not executable:
+            QMessageBox.information(self, "Select a game", "Choose a game executable first.")
+            return
+        path = Path(executable).expanduser()
+        if not path.is_file() or not os.access(path, os.X_OK):
+            QMessageBox.warning(
+                self,
+                "Executable unavailable",
+                "The selected file is not an executable file for this system.",
+            )
+            return
+        try:
+            arguments = shlex.split(self.game_args_input.text(), posix=True)
+            plan = build_launch_plan(
+                [str(path), *arguments],
+                gpu_mode=str(self.gpu_mode_combo.currentData() or "auto"),
+                use_gamemode=self.gamemode_check.isChecked(),
+                use_mangohud=self.mangohud_check.isChecked(),
+                use_gamescope=self.gamescope_check.isChecked(),
+            )
+            start_game(plan)
+        except (OSError, ValueError) as error:
+            QMessageBox.warning(self, "Game launch failed", str(error))
+            return
+        QMessageBox.information(
+            self,
+            "Game started",
+            f"Started {path.name}.\n\nActive integrations: {', '.join(plan.integrations)}",
+        )
+
     def change_page(self, index: int) -> None:
         self.stack.setCurrentIndex(index)
-        self.page_heading.setText(("Overview", "Hardware", "Toolkit")[index])
+        self.page_heading.setText(("Overview", "Hardware", "Toolkit", "Performance")[index])
         for number, button in enumerate(self.nav_buttons):
             button.setChecked(number == index)
 
@@ -324,6 +533,9 @@ class GamingHub(QMainWindow):
         if not isinstance(snapshot, dict):
             return
         self.snapshot = snapshot
+        performance_status = snapshot.get("performance", {})
+        if isinstance(performance_status, dict):
+            self._apply_performance_status(performance_status)
         self.export_button.setEnabled(True)
         gpus = snapshot.get("gpus", [])
         gpu_text = "; ".join(gpus) if gpus else "No PCI display device reported"

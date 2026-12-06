@@ -71,7 +71,7 @@ class GamingHubWindowTests(unittest.TestCase):
     def test_window_builds_scans_and_navigates(self, _scan):
         window = gaming_hub.GamingHub()
         self.assertEqual(window.windowTitle(), "NEXUS Gaming Hub")
-        self.assertEqual(window.stack.count(), 3)
+        self.assertEqual(window.stack.count(), 4)
 
         worker = window.worker
         self.assertIsNotNone(worker)
@@ -91,6 +91,10 @@ class GamingHubWindowTests(unittest.TestCase):
         window.change_page(2)
         self.assertEqual(window.stack.currentIndex(), 2)
         self.assertEqual(window.page_heading.text(), "Toolkit")
+
+        window.change_page(3)
+        self.assertEqual(window.stack.currentIndex(), 3)
+        self.assertEqual(window.page_heading.text(), "Performance")
 
         window.close()
         self.qt_app.processEvents()
