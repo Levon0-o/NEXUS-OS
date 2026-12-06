@@ -26,6 +26,9 @@ grep -q -- '--distribution trixie' auto/config || fail "Expected Debian Trixie t
 grep -q -- '--architectures amd64' auto/config || fail "Expected amd64 target."
 grep -q -- '--checksums sha256' auto/config || fail "Expected SHA-256 image checksums."
 grep -q -- '--bootappend-live' auto/config || fail "Expected explicit live boot arguments."
+desktop_target="config/includes.chroot/etc/systemd/system/default.target"
+[ -L "$desktop_target" ] || fail "The live system must default to the graphical target."
+[ "$(readlink "$desktop_target")" = "/lib/systemd/system/graphical.target" ] || fail "The default systemd target must point to graphical.target."
 for package in live-boot live-config live-config-systemd live-tools user-setup plasma-discover power-profiles-daemon; do
   grep -q "^$package$" config/package-lists/nexus.list.chroot || fail "Missing required desktop/live package: $package"
 done
