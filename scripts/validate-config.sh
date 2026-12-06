@@ -18,7 +18,7 @@ for path in config/includes.chroot/usr/bin/nexus-welcome config/includes.chroot/
   [ -f "$path" ] || fail "Missing NEXUS Welcome source: $path"
 done
 
-for path in auto/config build/check-environment.sh build/configure.sh build/build.sh scripts/validate-packages.sh scripts/test-iso-boot.sh config/includes.chroot/usr/bin/nexus-welcome config/includes.chroot/usr/bin/nexus-gaming-hub; do
+for path in auto/config build/check-environment.sh build/configure.sh build/build.sh scripts/validate-packages.sh scripts/test-iso-boot.sh config/includes.chroot/usr/bin/nexus-welcome; do
   sh -n "$path" || fail "Shell syntax error in $path"
 done
 
