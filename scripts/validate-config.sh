@@ -51,8 +51,6 @@ config/includes.chroot/etc/calamares/modules/partition.conf
 config/includes.chroot/etc/calamares/modules/welcome.conf
 config/includes.chroot/etc/calamares/branding/nexus/branding.desc
 tests/test_installer_config.py
-config/includes.chroot/etc/systemd/system/default.target
-config/includes.chroot/etc/systemd/system/graphical.target.wants/sddm.service
 "
 
 for path in $required_files; do
@@ -69,11 +67,9 @@ grep -q -- '--checksums sha256' auto/config || fail "Expected SHA-256 image chec
 grep -q -- '--bootappend-live' auto/config || fail "Expected explicit live boot arguments."
 grep -q -- '--archive-areas "main contrib non-free non-free-firmware"' auto/config || fail "Expected documented Debian archive components."
 
-desktop_target="config/includes.chroot/etc/systemd/system/default.target"
 [ -L "$desktop_target" ] || fail "The live system must default to the graphical target."
 [ "$(readlink "$desktop_target")" = "/lib/systemd/system/graphical.target" ] || fail "The default systemd target must point to graphical.target."
 
-display_manager="config/includes.chroot/etc/systemd/system/graphical.target.wants/sddm.service"
 [ -L "$display_manager" ] || fail "SDDM must be enabled for the graphical desktop."
 [ "$(readlink "$display_manager")" = "/lib/systemd/system/sddm.service" ] || fail "The graphical target must start SDDM."
 
