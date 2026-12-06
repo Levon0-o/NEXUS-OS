@@ -14,6 +14,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: nexus-iso-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build and boot-test Debian 13 ISO
@@ -64,11 +68,28 @@ jobs:
               apt-get update
               apt-get install -y --no-install-recommends \
                 live-build debootstrap xorriso squashfs-tools rsync cpio \
-                qemu-system-x86 ovmf
+                qemu-system-x86 ovmf python3
               apt-get clean
               rm -rf /var/lib/apt/lists/*
 
               bash build/build.sh 2>&1 | tee build/output/build.log
+              mkdir -p build/output/boot-config
+              for candidate in \
+                binary/boot/grub/grub.cfg \
+                binary/boot/grub/loopback.cfg \
+                binary/isolinux/isolinux.cfg \
+                binary/isolinux/menu.cfg \
+                binary/isolinux/txt.cfg \
+                binary/isolinux/live.cfg; do
+                if [[ -f "$candidate" ]]; then
+                  destination="build/output/boot-config/$candidate"
+                  mkdir -p "$(dirname "$destination")"
+                  cp "$candidate" "$destination"
+                fi
+              done
+              find binary -maxdepth 4 -type f \
+                \\( -name "grub.cfg" -o -name "isolinux.cfg" -o -name "menu.cfg" -o -name "txt.cfg" -o -name "live.cfg" \\) \
+                -print | sort > build/output/boot-config-index.txt
               iso=$(find build/output -maxdepth 1 -type f -name "*.iso" -print -quit)
               test -n "$iso"
               bash scripts/test-iso-boot.sh "$iso" 2>&1 | tee build/output/boot-test.log
@@ -81,12 +102,17 @@ jobs:
         with:
           name: nexus-os-boot-diagnostics
           path: |
+            build/output/build.log
             build/output/boot-test.log
+            build/output/boot-config-index.txt
+            build/output/boot-config/**
             build/output/*-serial.log
+            build/output/*-qemu.log
+            build/output/*-screen.ppm
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Upload ISO, checksum and build log
+      - name: Upload ISO and checksum
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -94,6 +120,5 @@ jobs:
           path: |
             build/output/*.iso
             build/output/SHA256SUMS
-            build/output/build.log
           if-no-files-found: warn
           retention-days: 7

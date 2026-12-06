@@ -7,12 +7,54 @@ iso=${1:-}
 [ -n "$iso" ] || fail "Pass the ISO path as the first argument."
 [ -f "$iso" ] || fail "ISO file does not exist: $iso"
 
-for command_name in qemu-system-x86_64 grep awk sleep cp tail mktemp; do
+for command_name in qemu-system-x86_64 grep awk sleep cp tail mktemp python3; do
   command -v "$command_name" >/dev/null 2>&1 || fail "Missing test utility: $command_name"
 done
 
 tmpdir=$(mktemp -d)
 qemu_pid=""
+outdir=${NEXUS_BOOT_LOG_DIR:-build/output}
+mkdir -p "$outdir"
+outdir_abs=$(CDPATH= cd -- "$outdir" && pwd)
+
+capture_screen() {
+  monitor_socket=$1
+  destination=$2
+  python3 - "$monitor_socket" "$destination" <<'PY'
+import os
+import socket
+import sys
+import time
+
+socket_path, destination = sys.argv[1:3]
+deadline = time.monotonic() + 8
+while not os.path.exists(socket_path) and time.monotonic() < deadline:
+    time.sleep(0.1)
+if not os.path.exists(socket_path):
+    raise SystemExit(1)
+
+try:
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as monitor:
+        monitor.settimeout(2)
+        monitor.connect(socket_path)
+        try:
+            monitor.recv(4096)
+        except (OSError, TimeoutError):
+            pass
+        monitor.sendall(("screendump " + destination + "\\n").encode())
+        end = time.monotonic() + 4
+        while time.monotonic() < end and not os.path.isfile(destination):
+            try:
+                monitor.recv(4096)
+            except (OSError, TimeoutError):
+                time.sleep(0.1)
+except OSError:
+    raise SystemExit(1)
+
+if not os.path.isfile(destination) or os.path.getsize(destination) < 128:
+    raise SystemExit(1)
+PY
+}
 
 cleanup() {
   if [ -n "$qemu_pid" ] && kill -0 "$qemu_pid" 2>/dev/null; then
@@ -28,7 +70,11 @@ boot_one() {
   machine=$2
   shift 2
   log="$tmpdir/$mode-serial.log"
+  monitor_socket="$tmpdir/$mode-monitor.sock"
+  qemu_log="$outdir_abs/$mode-qemu.log"
+  screenshot="$outdir_abs/$mode-screen.ppm"
   : > "$log"
+  : > "$qemu_log"
 
   printf 'Starting %s boot test for %s\n' "$mode" "$iso"
   qemu-system-x86_64 \
@@ -37,12 +83,14 @@ boot_one() {
     -smp 2 \
     -vga std \
     -cdrom "$iso" \
-    -boot order=d \
+    -boot order=d,menu=on,splash-time=10000 \
     -display none \
     -serial "file:$log" \
-    -monitor none \
+    -monitor "unix:$monitor_socket,server,nowait" \
     -no-reboot \
     -no-shutdown \
+    -d guest_errors \
+    -D "$qemu_log" \
     "$@" &
   qemu_pid=$!
 
@@ -58,6 +106,7 @@ boot_one() {
       wait "$qemu_pid" || true
       qemu_pid=""
       cp "$log" "$outdir/$mode-serial.log"
+      capture_screen "$monitor_socket" "$screenshot" || true
       tail -n 80 "$log" >&2 || true
       fail "$mode QEMU exited before the SDDM started."
     fi
@@ -67,6 +116,8 @@ boot_one() {
   done
 
   if [ "$reached_sddm" -ne 1 ]; then
+    cp "$log" "$outdir/$mode-serial.log"
+    capture_screen "$monitor_socket" "$screenshot" || printf 'Could not capture %s VGA screenshot.\\n' "$mode" >&2
     cp "$log" "$outdir/$mode-serial.log"
     tail -n 100 "$log" >&2 || true
     fail "$mode boot did not reach the SDDM display manager within 300 seconds."
@@ -78,9 +129,6 @@ boot_one() {
   wait "$qemu_pid" 2>/dev/null || true
   qemu_pid=""
 }
-
-outdir=${NEXUS_BOOT_LOG_DIR:-build/output}
-mkdir -p "$outdir"
 
 # Legacy BIOS boot path.
 boot_one bios pc,accel=tcg
