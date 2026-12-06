@@ -49,7 +49,7 @@ boot_one() {
   elapsed=0
   reached_graphics=0
   while [ "$elapsed" -lt 300 ]; do
-    if grep -Eiq 'Reached target.*(Graphical Interface|graphical.target)|Started sddm.service|Started.*Simple Desktop Display Manager' "$log"; then
+    if grep -Eiq 'Started sddm.service|Started.*Simple Desktop Display Manager' "$log"; then
       reached_graphics=1
       break
     fi
@@ -69,10 +69,10 @@ boot_one() {
   if [ "$reached_graphics" -ne 1 ]; then
     cp "$log" "$outdir/$mode-serial.log"
     tail -n 100 "$log" >&2 || true
-    fail "$mode boot did not reach the graphical target/display manager within 300 seconds."
+    fail "$mode boot did not reach the SDDM display manager within 300 seconds."
   fi
 
-  printf '%s boot test reached the graphical target/display manager after approximately %s seconds.\n' "$mode" "$elapsed"
+  printf '%s boot test reached the SDDM display manager after approximately %s seconds.\n' "$mode" "$elapsed"
   cp "$log" "${NEXUS_BOOT_LOG_DIR:-build/output}/$mode-serial.log"
   kill "$qemu_pid" 2>/dev/null || true
   wait "$qemu_pid" 2>/dev/null || true
