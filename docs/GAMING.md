@@ -17,7 +17,8 @@ Its Performance page supports user-selected game launches through the NEXUS Perf
 The engine composes launch-time integrations without a shell:
 
 - GameMode requests its reversible optimisations for the lifetime of the game process.
-- When Debian Power Profiles Daemon exposes a performance profile, powerprofilesctl launch holds it only while the launched game is running; the daemon releases the hold when the process exits.
+- GameMode is the primary temporary CPU/platform performance manager. NEXUS does not layer a second power-profile manager over it.
+- If GameMode is disabled for a launch, Power Profiles Daemon can provide a process-scoped performance-profile fallback when the profile exists and AC power is detected; the hold ends with the game process.
 - NVIDIA PRIME and AMD DRI_PRIME are exposed only when the corresponding hybrid GPU arrangement is detected.
 - MangoHud is an optional per-game overlay.
 - Gamescope is an optional fullscreen/scaling wrapper when installed; it is not pulled into the base image from Backports.

@@ -107,15 +107,13 @@ class LaunchPlanTests(unittest.TestCase):
             power_source_allows_performance=True,
         )
         self.assertEqual(list(plan.argv), [
-            "/usr/bin/powerprofilesctl", "launch", "--profile", "performance",
-            "--reason", "NEXUS game session", "/usr/games/gamemoderun",
-            "/usr/bin/gamescope", "-f", "--", "/usr/bin/mangohud", "--",
-            "/games/example-game", "--fullscreen",
+            "/usr/games/gamemoderun", "/usr/bin/gamescope", "-f", "--",
+            "/usr/bin/mangohud", "--", "/games/example-game", "--fullscreen",
         ])
         self.assertEqual(plan.environment["__NV_PRIME_RENDER_OFFLOAD"], "1")
         self.assertEqual(plan.environment["__GLX_VENDOR_LIBRARY_NAME"], "nvidia")
         self.assertEqual(set(plan.integrations), {
-            "NVIDIA PRIME", "MangoHud", "Gamescope", "GameMode", "Performance power hold"
+            "NVIDIA PRIME", "MangoHud", "Gamescope", "GameMode"
         })
 
     @patch.object(engine, "run_command", return_value=(0, "* performance:\\n  balanced:\\n"))

@@ -30,7 +30,7 @@ The default desktop list owns common desktop, network, audio, firmware, first-ru
 
 - No global CPU/GPU overclocking, fan-curve or kernel-parameter changes.
 - No service disabling or background-process termination.
-- GameMode and Power Profiles Daemon receive the game-process request; their own managers control reversible settings.
+- GameMode is the primary game-session manager. Power Profiles Daemon is used as a fallback only when GameMode is disabled, preventing overlapping system-profile managers.
 - Hybrid GPU variables are only exposed when the matching hardware and driver are detected.
 - Optional wrappers are checked before use and commands use argv arrays with shell=False.
 

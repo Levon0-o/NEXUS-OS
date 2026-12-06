@@ -268,7 +268,7 @@ def build_launch_plan(
         integrations.append("GameMode")
 
     profile_tool = tools.get("powerprofilesctl")
-    if use_performance_profile and profile_tool and "performance" in profiles and profile_allowed:
+    if use_performance_profile and not use_gamemode and profile_tool and "performance" in profiles and profile_allowed:
         argv = [
             profile_tool, "launch", "--profile", "performance",
             "--reason", "NEXUS game session", *argv,
