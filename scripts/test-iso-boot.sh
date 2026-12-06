@@ -41,7 +41,7 @@ try:
             monitor.recv(4096)
         except (OSError, TimeoutError):
             pass
-        monitor.sendall(("screendump " + destination + "\\n").encode())
+        monitor.sendall(("screendump " + destination + "\n").encode())
         end = time.monotonic() + 4
         while time.monotonic() < end and not os.path.isfile(destination):
             try:
@@ -118,7 +118,6 @@ boot_one() {
   if [ "$reached_sddm" -ne 1 ]; then
     cp "$log" "$outdir/$mode-serial.log"
     capture_screen "$monitor_socket" "$screenshot" || printf 'Could not capture %s VGA screenshot.\\n' "$mode" >&2
-    cp "$log" "$outdir/$mode-serial.log"
     tail -n 100 "$log" >&2 || true
     fail "$mode boot did not reach the SDDM display manager within 300 seconds."
   fi

@@ -87,9 +87,7 @@ jobs:
                   cp "$candidate" "$destination"
                 fi
               done
-              find binary -maxdepth 4 -type f \
-                \\( -name "grub.cfg" -o -name "isolinux.cfg" -o -name "menu.cfg" -o -name "txt.cfg" -o -name "live.cfg" \\) \
-                -print | sort > build/output/boot-config-index.txt
+              find binary -maxdepth 4 -type f -name "*.cfg" -print | sort > build/output/boot-config-index.txt
               iso=$(find build/output -maxdepth 1 -type f -name "*.iso" -print -quit)
               test -n "$iso"
               bash scripts/test-iso-boot.sh "$iso" 2>&1 | tee build/output/boot-test.log
