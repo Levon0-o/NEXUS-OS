@@ -116,7 +116,7 @@ class LaunchPlanTests(unittest.TestCase):
             "NVIDIA PRIME", "MangoHud", "Gamescope", "GameMode"
         })
 
-    @patch.object(engine, "run_command", return_value=(0, "* performance:\\n  balanced:\\n"))
+    @patch.object(engine, "run_command", return_value=(0, "* performance:\n  balanced:\n"))
     def test_launch_plan_discovers_profiles_for_normal_launch(self, _command):
         plan = engine.build_launch_plan(
             ["/games/test"],
