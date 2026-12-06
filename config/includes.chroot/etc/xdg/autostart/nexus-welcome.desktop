@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=NEXUS Welcome
+Comment=Show the first-run NEXUS desktop guide
+Exec=nexus-welcome --first-run
+Icon=preferences-desktop
+Terminal=false
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-after=panel

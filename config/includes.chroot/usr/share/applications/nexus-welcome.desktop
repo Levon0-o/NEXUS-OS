@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=NEXUS Welcome
+GenericName=Desktop Setup Guide
+Comment=Configure the essentials of your NEXUS desktop
+Exec=nexus-welcome
+Icon=preferences-desktop
+Terminal=false
+Categories=Settings;System;
+StartupNotify=true

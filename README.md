@@ -11,14 +11,15 @@ NEXUS OS is an experimental, **gaming-first desktop Linux distribution** based o
 - [x] Vendor-aware GPU temperature and utilisation detection with no invented readings
 - [x] Explicit local JSON hardware report export with privacy-limited fields
 - [x] Headless Qt smoke test for startup and page navigation
-- [x] Debian Trixie CI for package resolution, static checks and hardware-probe unit tests
+- [x] NEXUS Welcome first-run guide with per-user completion state and explicit desktop actions
+- [x] Debian Trixie CI for package resolution, static checks and application unit tests
 - [ ] Successful ISO build
 - [ ] Boot test in a virtual machine
 - [ ] Installer integration and installation test
 - [ ] GPU-specific driver validation on real AMD, Intel and NVIDIA hardware
 - [ ] Steam/Proton and other launcher setup workflow
 
-**No ISO has been built or boot-tested from this repository yet.** Do not install this project on a production machine.
+**No ISO has been built and boot-tested successfully from this repository yet.** Do not install this project on a production machine.
 
 ## Product direction
 
@@ -27,11 +28,12 @@ NEXUS OS is **gaming-first, not gaming-only**:
 - A normal KDE desktop remains the primary session.
 - Gaming diagnostics and performance tools are included from the first boot.
 - NEXUS Gaming Hub reports local hardware and installed tools without changing system settings.
+- NEXUS Welcome gives first-time users direct access to networking, Discover, KDE preferences and Gaming Hub.
 - Steam, Proton, third-party launchers and proprietary GPU drivers will be explicit setup choices, not silently installed defaults.
 - A controller-first / TV interface is a later optional mode, not the default desktop.
 - No FPS gains or universal game compatibility are promised.
 
-See [Gaming direction](docs/GAMING.md) for the technical scope and limitations.
+See [Gaming direction](docs/GAMING.md) and [Welcome behavior](docs/WELCOME.md) for the application boundaries and limitations.
 
 ## First ISO build
 
@@ -43,20 +45,20 @@ The workflow stops before building if it cannot recover at least 30 GB of runner
 
 Run from the repository root:
 
-```sh
+\`\`\`sh
 bash scripts/validate-config.sh
 python3 -m unittest discover -s tests -v
-```
+\`\`\`
 
-The GitHub Actions workflow additionally resolves the full package set against Debian Trixie, validates live-build's configuration options and runs hardware-probe unit tests. These checks do **not** prove that the image boots.
+The GitHub Actions workflow additionally resolves the full package set against Debian Trixie, validates live-build's configuration options and runs hardware-probe and desktop-app unit tests. These checks do **not** prove that the image boots.
 
 ## Build
 
 Use a disposable Debian 13 amd64 build machine or VM with sufficient free disk space. The build script requires root because live-build does; it does not repartition disks or install packages on the host.
 
-```sh
+\`\`\`sh
 sudo bash build/check-environment.sh --require-root
 sudo bash build/build.sh
-```
+\`\`\`
 
 Read [docs/BUILDING.md](docs/BUILDING.md) before building. Never run an experimental OS installer against a machine containing data you need.

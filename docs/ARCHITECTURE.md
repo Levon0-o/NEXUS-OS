@@ -11,12 +11,19 @@ NEXUS OS targets a Debian 13 (Trixie) amd64 live image built with Debian live-bu
 - SDDM display manager
 - NetworkManager for connectivity
 - PipeWire and WirePlumber for audio
+- Discover for user-reviewed software and update operations
 - APT for Debian packages
 - An explicit desktop gaming foundation package list
 
 ## Package boundaries
 
-The default desktop list owns common desktop, network, audio and firmware packages. The gaming list owns game-related runtime utilities and graphics diagnostics. GPU vendor drivers and game launchers are separate installation choices; do not duplicate them across package lists.
+The default desktop list owns common desktop, network, audio, firmware, first-run and desktop software-center packages. The gaming list owns game-related runtime utilities and graphics diagnostics. GPU vendor drivers and game launchers are separate installation choices; do not duplicate them across package lists.
+
+## NEXUS desktop applications
+
+- NEXUS Welcome provides first-run navigation and stores only a per-user completion marker.
+- NEXUS Gaming Hub provides local read-only gaming and hardware diagnostics.
+- The Welcome application launches standard desktop applications from a fixed allowlist; it does not install software or apply system changes.
 
 ## Boundaries
 

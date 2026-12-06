@@ -36,8 +36,8 @@
 
 ## Phase 4 — NEXUS desktop
 
-- [ ] Welcome and first-run experience
-- [ ] Settings integration
+- [x] Welcome and first-run experience with per-user state
+- [ ] Settings integration beyond standard KDE modules
 - [ ] Update interface with a verified update path
 - [ ] System monitor using real operating-system metrics
 

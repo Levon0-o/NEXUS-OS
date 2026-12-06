@@ -1,6 +1,7 @@
 # Core desktop
 kde-plasma-desktop
 plasma-nm
+plasma-discover
 sddm
 sddm-theme-breeze
 konsole
@@ -17,7 +18,7 @@ live-config-systemd
 live-tools
 user-setup
 
-# Python runtime for the native NEXUS desktop utility
+# Python runtime for the native NEXUS desktop utilities
 python3
 python3-pyqt6
 
