@@ -1,0 +1,32 @@
+---
+componentName: nexus
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 980px,660px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+  productName: "NEXUS OS"
+  shortProductName: "NEXUS"
+  version: "0.1.0"
+  shortVersion: "0.1"
+  versionedName: "NEXUS OS 0.1.0"
+  shortVersionedName: "NEXUS 0.1"
+  bootloaderEntryName: "NEXUS OS"
+  productUrl: "https://github.com/Levon0-o/NEXUS-OS"
+  supportUrl: "https://github.com/Levon0-o/NEXUS-OS"
+  knownIssuesUrl: "https://github.com/Levon0-o/NEXUS-OS/issues"
+  releaseNotesUrl: "https://github.com/Levon0-o/NEXUS-OS/releases"
+
+style:
+  SidebarBackground: "#10151c"
+  SidebarText: "#aab3c0"
+  SidebarTextCurrent: "#ffffff"
+  SidebarBackgroundCurrent: "#8f3442"
+
+# Disable remote installer-log uploads.
+uploadServer:
+  type: "none"
