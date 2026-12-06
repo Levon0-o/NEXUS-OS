@@ -8,6 +8,8 @@ The build scripts are an initial implementation and have not yet produced a veri
 
 Use a disposable Debian 13 (Trixie) amd64 VM. Do not use a daily-driver installation as the build host. Allocate at least 4 CPU cores, 8 GiB RAM and 30 GiB free disk; more disk is preferable.
 
+Standard GitHub-hosted Linux runners have a smaller temporary SSD allocation than this project's 30 GiB minimum. The automated workflow therefore validates source configuration and package resolution only; it deliberately does not attempt an ISO build on an undersized runner. Use a runner with at least 30 GiB free disk for the image build.
+
 Install prerequisites on the disposable VM using Debian packages:
 
 ```sh

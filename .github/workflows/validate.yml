@@ -56,11 +56,41 @@ jobs:
           set -euo pipefail
           QT_QPA_PLATFORM=offscreen python3 -m unittest discover -s tests -v
 
-      - name: Validate live-build configuration options
+      - name: Generate NEXUS live-build configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash auto/config
+
+      - name: Validate generated NEXUS live-build configuration
         shell: bash
         run: |
           set -euo pipefail
           lb config --validate
+          grep -q '^LB_DISTRIBUTION="trixie"
+
+      - name: Resolve all image packages without installing them
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/validate-packages.sh
+ config/common
+          grep -q '^LB_ARCHITECTURES="amd64"
+
+      - name: Resolve all image packages without installing them
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/validate-packages.sh
+ config/common
+          grep -q '^LB_BINARY_IMAGES="iso-hybrid"
+
+      - name: Resolve all image packages without installing them
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/validate-packages.sh
+ config/common
 
       - name: Resolve all image packages without installing them
         shell: bash
