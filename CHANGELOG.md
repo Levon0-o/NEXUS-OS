@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — first ISO build pipeline
+
+- Added explicit Debian Live runtime packages for the live boot and first-boot session.
+- Added a dedicated hosted ISO build workflow with temporary disk reclamation and a hard free-space guard.
+- Added QEMU BIOS and UEFI boot checks that wait for graphical-target/display-manager startup.
+- Added serial boot diagnostics for the CI-built image and artifact upload for ISO, checksums and logs.
+
+
 ## Unreleased — NEXUS Gaming Hub
 
 - Added the first native NEXUS Gaming Hub desktop application.

@@ -4,6 +4,11 @@ set -eu
 # Debian live-build source configuration. Keep package choices in config/.
 # contrib/non-free are enabled as repositories only; proprietary apps/drivers
 # are not installed unless a package list explicitly selects them.
+#
+# The serial-console override is used by CI for observable BIOS/UEFI boot tests.
+# Normal builds retain the standard graphical live boot arguments.
+bootappend_live="${NEXUS_BOOTAPPEND_LIVE:-boot=live components quiet splash}"
+
 lb config noauto \
   --mode debian \
   --distribution trixie \
@@ -13,6 +18,7 @@ lb config noauto \
   --bootloaders "grub-efi grub-pc" \
   --initsystem systemd \
   --initramfs live-boot \
+  --bootappend-live "$bootappend_live" \
   --apt-recommends true \
   --apt-options "--yes" \
   --checksums sha256 \

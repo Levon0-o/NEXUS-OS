@@ -1,0 +1,85 @@
+name: Build NEXUS gaming ISO
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "auto/**"
+      - "build/**"
+      - "config/**"
+      - "scripts/test-iso-boot.sh"
+      - ".github/workflows/build-iso.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and boot-test Debian 13 ISO
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Reclaim temporary runner disk space
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # This runs only on GitHub's disposable hosted runner.
+          sudo rm -rf \
+            /usr/local/lib/android \
+            /usr/share/dotnet \
+            /opt/ghc \
+            /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL \
+            /usr/share/swift
+          sudo docker image prune -a -f
+
+          df -h "$GITHUB_WORKSPACE"
+          free_kb=$(df -Pk "$GITHUB_WORKSPACE" | awk 'NR==2 {print $4}')
+          if [[ "${free_kb:-0}" -lt 30000000 ]]; then
+            echo "::error::Fewer than 30 GB are free on the hosted runner. NEXUS build will stop without starting."
+            exit 1
+          fi
+
+      - name: Build ISO and boot-test in a disposable Debian container
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/output
+
+          docker pull debian:trixie-slim
+          docker run --rm --privileged \
+            --security-opt seccomp=unconfined \
+            --security-opt apparmor=unconfined \
+            -e DEBIAN_FRONTEND=noninteractive \
+            -e NEXUS_BOOTAPPEND_LIVE='boot=live components quiet splash console=tty0 console=ttyS0,115200n8 systemd.show_status=1 systemd.log_target=console' \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            debian:trixie-slim bash -lc '
+              set -euo pipefail
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                live-build debootstrap xorriso squashfs-tools rsync cpio \
+                qemu-system-x86 ovmf
+              apt-get clean
+              rm -rf /var/lib/apt/lists/*
+
+              bash build/build.sh 2>&1 | tee build/output/build.log
+              iso=$(find build/output -maxdepth 1 -type f -name "*.iso" -print -quit)
+              test -n "$iso"
+              bash scripts/test-iso-boot.sh "$iso" 2>&1 | tee build/output/boot-test.log
+              (cd build/output && sha256sum -c SHA256SUMS)
+            '
+
+      - name: Upload ISO, checksum and boot logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-os-first-bootable-iso
+          path: build/output/
+          if-no-files-found: warn
+          retention-days: 7

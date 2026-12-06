@@ -33,6 +33,12 @@ NEXUS OS is **gaming-first, not gaming-only**:
 
 See [Gaming direction](docs/GAMING.md) for the technical scope and limitations.
 
+## First ISO build
+
+The dedicated [ISO build workflow](.github/workflows/build-iso.yml) runs only when build inputs change or when started manually. It frees space on its disposable GitHub runner, builds inside a privileged Debian Trixie container, then boots the resulting image through BIOS and UEFI QEMU paths. The ISO and logs are uploaded as a seven-day workflow artifact.
+
+The workflow stops before building if it cannot recover at least 30 GB of runner disk space. A successful package-validation run is not an ISO build; only a successful build and both QEMU boot checks count as this milestone.
+
 ## Validate the source tree
 
 Run from the repository root:

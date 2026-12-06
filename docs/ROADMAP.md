@@ -12,6 +12,7 @@
 
 ## Phase 1 — first bootable gaming-first ISO
 
+- [x] Add an isolated GitHub Actions ISO build workflow
 - [ ] Build in a clean Debian 13 environment
 - [ ] Publish build logs and checksums
 - [ ] Boot-test UEFI and BIOS modes in VMs

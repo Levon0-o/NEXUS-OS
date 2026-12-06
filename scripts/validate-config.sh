@@ -15,13 +15,17 @@ for path in config/includes.chroot/usr/bin/nexus-gaming-hub config/includes.chro
   [ -f "$path" ] || fail "Missing Gaming Hub source: $path"
 done
 
-for path in auto/config build/check-environment.sh build/configure.sh build/build.sh scripts/validate-packages.sh; do
+for path in auto/config build/check-environment.sh build/configure.sh build/build.sh scripts/validate-packages.sh scripts/test-iso-boot.sh; do
   sh -n "$path" || fail "Shell syntax error in $path"
 done
 
 grep -q -- '--distribution trixie' auto/config || fail "Expected Debian Trixie target."
 grep -q -- '--architectures amd64' auto/config || fail "Expected amd64 target."
 grep -q -- '--checksums sha256' auto/config || fail "Expected SHA-256 image checksums."
+grep -q -- '--bootappend-live' auto/config || fail "Expected explicit live boot arguments."
+for package in live-boot live-config live-config-systemd live-tools user-setup; do
+  grep -q "^$package$" config/package-lists/nexus.list.chroot || fail "Missing live system package: $package"
+done
 grep -q -- '--archive-areas "main contrib non-free non-free-firmware"' auto/config || fail "Expected documented Debian archive components."
 
 package_files=$(find config/package-lists -type f -name '*.list.chroot' -print | sort)
