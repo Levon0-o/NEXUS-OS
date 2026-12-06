@@ -36,7 +36,7 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends \
             live-build shellcheck xorriso debootstrap \
-            squashfs-tools rsync cpio python3 python3-pyqt6 desktop-file-utils
+            squashfs-tools rsync cpio python3 python3-pyqt6 python3-yaml desktop-file-utils
 
       - name: Static source checks
         shell: bash
@@ -44,15 +44,19 @@ jobs:
           set -euo pipefail
           bash scripts/validate-config.sh
           shellcheck --severity=error auto/config build/*.sh scripts/*.sh \
-            config/includes.chroot/usr/bin/nexus-welcome
+            config/includes.chroot/usr/bin/nexus-welcome \\
+            config/includes.chroot/usr/bin/nexus-installer
           python3 -m py_compile config/includes.chroot/usr/share/nexus-gaming-hub/*.py
           python3 -m py_compile config/includes.chroot/usr/bin/nexus-gaming-hub
           python3 -m py_compile config/includes.chroot/usr/bin/nexus-game
           python3 -m py_compile config/includes.chroot/usr/share/nexus-welcome/*.py
-          python3 -m py_compile tests/test_probe.py tests/test_app.py tests/test_welcome.py tests/test_performance.py
+          python3 -m py_compile tests/test_probe.py tests/test_app.py tests/test_welcome.py tests/test_performance.py tests/test_installer_config.py
           desktop-file-validate config/includes.chroot/usr/share/applications/nexus-gaming-hub.desktop
           desktop-file-validate config/includes.chroot/usr/share/applications/nexus-welcome.desktop
           desktop-file-validate config/includes.chroot/etc/xdg/autostart/nexus-welcome.desktop
+          desktop-file-validate config/includes.chroot/usr/share/applications/nexus-installer.desktop
+          desktop-file-validate config/includes.chroot/usr/share/applications/calamares-install-debian.desktop
+          desktop-file-validate config/includes.chroot/etc/xdg/autostart/calamares-desktop-icon.desktop
 
       - name: Unit tests for NEXUS desktop applications
         shell: bash
