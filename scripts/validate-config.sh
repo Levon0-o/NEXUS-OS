@@ -58,8 +58,7 @@ invalid=$(
 )
 [ -z "$invalid" ] || fail "Invalid package entry: $invalid"
 
-if grep -RniE '(^|[;&[:space:]])(mkfs([.][[:alnum:]]+)?|parted|fdisk|sfdisk|wipefs|dd)([[:space:]]|$)' build scripts auto config; then
-  fail "Potentially destructive disk operation detected in build sources."
-fi
+dangerous_commands=$(find build scripts auto config -type f -exec grep -niE '(^|[;&[:space:]])(mkfs([.][[:alnum:]]+)?|parted|fdisk|sfdisk|wipefs|dd)([[:space:]]|$)' {} + || true)
+[ -z "$dangerous_commands" ] || fail "Potentially destructive disk operation detected in build sources: $dangerous_commands"
 
 printf 'Static checks passed. Package availability, ISO build and boot remain separate verification steps.\n'
