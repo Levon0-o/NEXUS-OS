@@ -8,7 +8,7 @@ fail() { printf 'VALIDATION FAILED: %s\n' "$*" >&2; exit 1; }
 for path in auto/config config/package-lists/nexus.list.chroot config/package-lists/nexus-gaming.list.chroot build/check-environment.sh build/configure.sh build/build.sh scripts/validate-packages.sh; do
   [ -f "$path" ] || fail "Missing required file: $path"
 done
-for path in docs/ARCHITECTURE.md docs/BUILDING.md docs/DESIGN.md docs/SECURITY.md docs/ROADMAP.md docs/GAMING.md docs/WELCOME.md docs/INSTALLER.md docs/UPDATES.md; do
+for path in docs/ARCHITECTURE.md docs/BUILDING.md docs/DESIGN.md docs/SECURITY.md docs/ROADMAP.md docs/GAMING.md docs/WELCOME.md docs/INSTALLER.md docs/UPDATES.md docs/HARDWARE-VALIDATION.md; do
   [ -f "$path" ] || fail "Missing project document: $path"
 done
 for path in config/includes.chroot/usr/bin/nexus-gaming-hub config/includes.chroot/usr/share/nexus-gaming-hub/app.py config/includes.chroot/usr/share/nexus-gaming-hub/probe.py config/includes.chroot/usr/share/nexus-gaming-hub/performance.py config/includes.chroot/usr/share/applications/nexus-gaming-hub.desktop config/includes.chroot/usr/share/icons/hicolor/scalable/apps/nexus-gaming-hub.svg tests/test_probe.py tests/test_app.py tests/test_performance.py; do
@@ -22,7 +22,7 @@ for path in config/includes.chroot/usr/bin/nexus-installer config/includes.chroo
   [ -f "$path" ] || fail "Missing Calamares installer source: $path"
 done
 
-for path in auto/config build/check-environment.sh build/configure.sh build/build.sh scripts/validate-packages.sh scripts/test-iso-boot.sh config/includes.chroot/usr/bin/nexus-welcome config/includes.chroot/usr/bin/nexus-installer; do
+for path in auto/config build/check-environment.sh build/configure.sh build/build.sh scripts/validate-packages.sh scripts/test-iso-boot.sh config/includes.chroot/usr/bin/nexus-welcome config/includes.chroot/usr/bin/nexus-installer scripts/verify-installed-system.sh; do
   sh -n "$path" || fail "Shell syntax error in $path"
 done
 

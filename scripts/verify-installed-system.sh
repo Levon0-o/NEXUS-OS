@@ -21,7 +21,7 @@ require_command() {
 
 require_package() {
   package=$1
-  status=$(dpkg-query -W -f='\${db:Status-Status}' "$package" 2>/dev/null || true)
+  status=$(dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null || true)
   if [ "$status" = "installed" ]; then
     pass "Package installed: $package"
   else
@@ -31,7 +31,7 @@ require_package() {
 
 optional_package() {
   package=$1
-  status=$(dpkg-query -W -f='\${db:Status-Status}' "$package" 2>/dev/null || true)
+  status=$(dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null || true)
   if [ "$status" = "installed" ]; then
     pass "Optional package installed: $package"
   else
@@ -76,8 +76,8 @@ for package in gamemode mangohud mesa-vulkan-drivers vulkan-tools joystick; do
   optional_package "$package"
 done
 
-if [ -n "\${XDG_SESSION_TYPE:-}" ] && [ -n "\${XDG_CURRENT_DESKTOP:-}" ]; then
-  pass "Desktop session detected: \${XDG_CURRENT_DESKTOP} / \${XDG_SESSION_TYPE}"
+if [ -n "${XDG_SESSION_TYPE:-}" ] && [ -n "${XDG_CURRENT_DESKTOP:-}" ]; then
+  pass "Desktop session detected: ${XDG_CURRENT_DESKTOP} / ${XDG_SESSION_TYPE}"
 else
   warn "No graphical session variables detected; run this from the KDE desktop."
 fi
