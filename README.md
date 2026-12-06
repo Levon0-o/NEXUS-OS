@@ -11,8 +11,12 @@ NEXUS OS is an experimental, **gaming-first desktop Linux distribution** based o
 - [x] NEXUS Performance Engine with per-game GameMode, process-scoped performance profiles and optional overlays
 - [x] Hardware-gated hybrid GPU launch options and Steam-compatible nexus-game wrapper
 - [x] Debian Trixie CI for source, application and performance-engine tests
+- [x] Calamares + Debian live-install module baseline with NEXUS branding
+- [x] Confirmation-first installer defaults; no partition action preselected
+- [x] KDE Discover / PackageKit update foundation; no unattended updates enabled
+- [x] Read-only post-install and hardware verification script
 - [ ] Successful ISO build and BIOS/UEFI boot tests
-- [ ] Installer integration and installation test
+- [ ] End-to-end Calamares installation tests in disposable BIOS/UEFI VMs
 - [ ] GPU-specific driver validation on real AMD, Intel and NVIDIA hardware
 - [ ] Performance benchmarks on representative hardware
 
@@ -22,11 +26,11 @@ NEXUS OS is an experimental, **gaming-first desktop Linux distribution** based o
 
 NEXUS OS is gaming-first, not gaming-only. A normal KDE desktop remains primary. NEXUS Performance Engine applies supported optimisations only to games launched through its wrapper. Steam, Proton, third-party launchers and proprietary GPU drivers remain explicit setup choices. No FPS gains or universal compatibility are promised.
 
-See docs/GAMING.md, docs/WELCOME.md and docs/ARCHITECTURE.md.
+See docs/GAMING.md, docs/WELCOME.md, docs/INSTALLER.md, docs/UPDATES.md, docs/HARDWARE-VALIDATION.md and docs/ARCHITECTURE.md.
 
 ## First ISO build
 
-The dedicated ISO build workflow uses a disposable GitHub runner, builds inside Debian Trixie and tests BIOS and UEFI boot in QEMU. The ISO and logs are uploaded as a seven-day workflow artifact. Only a successful build and both boot tests count as the first-bootable-ISO milestone.
+The dedicated ISO build workflow uses a disposable GitHub runner, builds inside Debian Trixie and tests BIOS and UEFI boot in QEMU. Boot diagnostics (serial output, QEMU guest errors, bootloader configuration and VGA screenshots on failure) are uploaded separately from the multi-gigabyte ISO. Only a successful build and both SDDM startup tests count as the first-bootable-ISO milestone.
 
 ## Validate
 

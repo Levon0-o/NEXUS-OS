@@ -18,6 +18,9 @@
 - [ ] Verify desktop, network, audio and shutdown
 - [ ] Confirm GameMode and MangoHud launch correctly
 - [ ] Verify NEXUS Gaming Hub launches from the KDE application menu
+- [x] Add Calamares with Debian live-install modules and NEXUS branding
+- [x] Require explicit install confirmation and keep partition choice unselected
+- [ ] Run end-to-end installation and first boot in disposable BIOS/UEFI VMs
 
 ## Phase 2 — graphics and controller validation
 
@@ -25,7 +28,8 @@
 - [ ] Test supported NVIDIA driver installation and Secure Boot behavior
 - [ ] Test hybrid GPU offload on real Intel/NVIDIA and Intel/AMD hardware
 - [ ] Test gamepad detection and mapping
-- [ ] Create a documented hardware compatibility matrix
+- [x] Add a read-only post-install verification script and hardware test matrix
+- [ ] Populate the compatibility matrix using real Intel, AMD and NVIDIA test systems
 
 ## Phase 3 — NEXUS Performance Engine
 
@@ -48,7 +52,9 @@
 
 - [x] Welcome and first-run experience with per-user state
 - [ ] Settings integration beyond standard KDE modules
-- [ ] Update interface with a verified update path
+- [x] Add KDE Discover / PackageKit APT update interface foundation
+- [ ] Verify update discovery, authorization and installation in an installed VM
+- [ ] Decide whether unattended security updates should remain an explicit opt-in
 - [ ] System monitor using real operating-system metrics
 
 ## Phase 6 — optional console-style experience

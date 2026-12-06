@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — installer, updates and post-install verification
+
+- Added Calamares with Debian Trixie live-install modules and NEXUS branding.
+- Set Calamares to require explicit install confirmation and leave partition choices unselected by default.
+- Kept installer logs local and hid Debian's branded installer launcher in favor of the NEXUS entry.
+- Added KDE Discover's APT/PackageKit update foundation without enabling unattended package installation.
+- Added a read-only post-install verifier and a VM/physical-hardware validation matrix.
+- Added YAML-based tests for the Calamares module sequence and safety defaults.
+
+## Unreleased — boot diagnostics
+
+- Added QEMU VGA screenshot capture on boot-test failures and retained guest-error logs.
+- Added bootloader configuration snapshots and separated small diagnostics from the large ISO artifact.
+- Added a concurrency group so newer main-branch ISO builds supersede stale runs.
+
+
 ## Unreleased — first ISO build pipeline
 
 - Added explicit Debian Live runtime packages for the live boot and first-boot session.
