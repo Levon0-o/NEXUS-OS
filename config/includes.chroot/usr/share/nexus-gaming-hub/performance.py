@@ -110,9 +110,51 @@ def detect_gpu_modes(
     return modes
 
 
+def read_power_source(
+    sysfs_root: str = "/sys/class/power_supply",
+) -> tuple[bool, str]:
+    """Allow automatic performance-profile holds on AC or non-battery systems only."""
+    root = Path(sysfs_root)
+    if not root.exists():
+        return False, "Unknown power source"
+
+    has_battery = False
+    mains_online: list[bool] = []
+    mains_types = {"mains", "usb", "usb_c"}
+
+    for device in root.iterdir():
+        try:
+            supply_type = (device / "type").read_text(
+                encoding="ascii", errors="ignore"
+            ).strip().lower()
+        except OSError:
+            continue
+
+        if supply_type == "battery":
+            has_battery = True
+        elif supply_type in mains_types:
+            try:
+                online = (device / "online").read_text(
+                    encoding="ascii", errors="ignore"
+                ).strip()
+            except OSError:
+                continue
+            if online in {"0", "1"}:
+                mains_online.append(online == "1")
+
+    if not has_battery:
+        return True, "No battery detected"
+    if any(mains_online):
+        return True, "AC power"
+    if mains_online:
+        return False, "Battery power"
+    return False, "Power source unknown"
+
+
 def get_performance_status(
     sysfs_root: str = "/sys/class/drm",
     tool_resolver: Callable[[str], str | None] = find_tool,
+    power_supply_root: str = "/sys/class/power_supply",
 ) -> dict[str, object]:
     """Return real local capability status; this function never changes settings."""
     tools = {
@@ -131,12 +173,15 @@ def get_performance_status(
             active_profile = current.strip()
     vendors = read_gpu_vendors(sysfs_root)
     gpu_modes = detect_gpu_modes(sysfs_root, tools)
+    power_source_allows_profile, power_source = read_power_source(power_supply_root)
     zram_devices = sorted(path.name for path in Path("/sys/block").glob("zram[0-9]*"))
     return {
         "gamemode_available": bool(tools["gamemoderun"]),
         "mangohud_available": bool(tools["mangohud"]),
         "gamescope_available": bool(tools["gamescope"]),
-        "power_profile_available": "performance" in profiles,
+        "power_profile_supported": "performance" in profiles,
+        "power_profile_available": "performance" in profiles and power_source_allows_profile,
+        "power_source": power_source,
         "power_profiles": sorted(profiles),
         "active_power_profile": active_profile,
         "gpu_vendors": sorted(vendors),
@@ -166,6 +211,7 @@ def build_launch_plan(
     available_profiles: set[str] | None = None,
     gpu_vendors: set[str] | None = None,
     environment: Mapping[str, str] | None = None,
+    power_source_allows_performance: bool | None = None,
 ) -> LaunchPlan:
     """Build a safe game launch command, falling back only when integrations are absent."""
     argv = _normalise_command(command)
@@ -176,7 +222,14 @@ def build_launch_plan(
         for name in ("gamemoderun", "mangohud", "gamescope", "powerprofilesctl", "nvidia-smi")
     }
     profiles = set(available_profiles) if available_profiles is not None else set()
+    if available_profiles is None and tools.get("powerprofilesctl"):
+        profile_status, profile_output = run_command([str(tools["powerprofilesctl"]), "list"])
+        if profile_status == 0:
+            profiles = parse_available_profiles(profile_output)
     vendors = set(gpu_vendors) if gpu_vendors is not None else read_gpu_vendors()
+    profile_allowed = power_source_allows_performance
+    if profile_allowed is None:
+        profile_allowed, _power_source = read_power_source()
     child_environment = dict(environment) if environment is not None else dict(os.environ)
     integrations: list[str] = []
 
@@ -215,7 +268,7 @@ def build_launch_plan(
         integrations.append("GameMode")
 
     profile_tool = tools.get("powerprofilesctl")
-    if use_performance_profile and profile_tool and "performance" in profiles:
+    if use_performance_profile and profile_tool and "performance" in profiles and profile_allowed:
         argv = [
             profile_tool, "launch", "--profile", "performance",
             "--reason", "NEXUS game session", *argv,

@@ -35,6 +35,24 @@ class ProfileParsingTests(unittest.TestCase):
     def test_parse_profiles_does_not_match_unrelated_text(self):
         self.assertEqual(engine.parse_available_profiles("No power profile information available."), set())
 
+    def test_read_power_source_allows_profiles_on_ac_only(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            battery = root / "BAT0"
+            mains = root / "AC"
+            battery.mkdir()
+            mains.mkdir()
+            (battery / "type").write_text("Battery", encoding="ascii")
+            (mains / "type").write_text("Mains", encoding="ascii")
+            (mains / "online").write_text("0", encoding="ascii")
+            self.assertEqual(engine.read_power_source(temporary), (False, "Battery power"))
+            (mains / "online").write_text("1", encoding="ascii")
+            self.assertEqual(engine.read_power_source(temporary), (True, "AC power"))
+
+    def test_read_power_source_allows_non_battery_desktops(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            self.assertEqual(engine.read_power_source(temporary), (True, "No battery detected"))
+
 
 class GpuDetectionTests(unittest.TestCase):
     def test_read_gpu_vendors_from_sysfs(self):
@@ -86,6 +104,7 @@ class LaunchPlanTests(unittest.TestCase):
             available_profiles={"balanced", "performance", "power-saver"},
             gpu_vendors={"intel", "nvidia"},
             environment={"PATH": "/usr/bin"},
+            power_source_allows_performance=True,
         )
         self.assertEqual(list(plan.argv), [
             "/usr/bin/powerprofilesctl", "launch", "--profile", "performance",
@@ -98,6 +117,32 @@ class LaunchPlanTests(unittest.TestCase):
         self.assertEqual(set(plan.integrations), {
             "NVIDIA PRIME", "MangoHud", "Gamescope", "GameMode", "Performance power hold"
         })
+
+    @patch.object(engine, "run_command", return_value=(0, "* performance:\\n  balanced:\\n"))
+    def test_launch_plan_discovers_profiles_for_normal_launch(self, _command):
+        plan = engine.build_launch_plan(
+            ["/games/test"],
+            use_gamemode=False,
+            available_tools={"powerprofilesctl": "/usr/bin/powerprofilesctl"},
+            gpu_vendors={"intel"},
+            environment={},
+            power_source_allows_performance=True,
+        )
+        self.assertEqual(plan.argv[:3], ("/usr/bin/powerprofilesctl", "launch", "--profile"))
+        self.assertIn("Performance power hold", plan.integrations)
+
+    def test_launch_plan_skips_performance_profile_on_battery(self):
+        plan = engine.build_launch_plan(
+            ["/games/test"],
+            use_gamemode=False,
+            available_tools={"powerprofilesctl": "/usr/bin/powerprofilesctl"},
+            available_profiles={"performance", "balanced"},
+            gpu_vendors={"intel"},
+            environment={},
+            power_source_allows_performance=False,
+        )
+        self.assertEqual(plan.argv, ("/games/test",))
+        self.assertNotIn("Performance power hold", plan.integrations)
 
     def test_launch_plan_skips_power_hold_when_not_supported(self):
         plan = engine.build_launch_plan(

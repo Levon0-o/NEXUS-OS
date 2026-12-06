@@ -423,9 +423,9 @@ class GamingHub(QMainWindow):
         values = {
             "gamemode": "Available" if status.get("gamemode_available") else "Not installed",
             "power": (
-                f"Available · {status.get('active_power_profile', 'unknown')} active"
-                if status.get("power_profile_available")
-                else "No supported performance profile"
+                f"Available · {status.get('active_power_profile', 'unknown')} active ({status.get('power_source', 'power source unknown')})"
+                if status.get("power_profile_supported") and status.get("power_profile_available")
+                else ("Available, but disabled on battery / unknown power source" if status.get("power_profile_supported") else "No supported performance profile")
             ),
             "mangohud": "Available" if status.get("mangohud_available") else "Not installed",
             "gamescope": "Available" if status.get("gamescope_available") else "Optional · not installed",
