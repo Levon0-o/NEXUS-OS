@@ -25,13 +25,14 @@ trap cleanup EXIT INT TERM
 
 boot_one() {
   mode=$1
-  shift
+  machine=$2
+  shift 2
   log="$tmpdir/$mode-serial.log"
   : > "$log"
 
   printf 'Starting %s boot test for %s\n' "$mode" "$iso"
   qemu-system-x86_64 \
-    -machine "$2" \
+    -machine "$machine" \
     -m 4096 \
     -smp 2 \
     -vga std \
@@ -42,7 +43,7 @@ boot_one() {
     -monitor none \
     -no-reboot \
     -no-shutdown \
-    "${@:3}" &
+    "$@" &
   qemu_pid=$!
 
   elapsed=0
