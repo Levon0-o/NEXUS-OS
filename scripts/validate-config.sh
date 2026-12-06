@@ -18,11 +18,11 @@ for path in config/includes.chroot/usr/bin/nexus-welcome config/includes.chroot/
   [ -f "$path" ] || fail "Missing NEXUS Welcome source: $path"
 done
 
-for path in config/includes.chroot/usr/bin/nexus-installer config/includes.chroot/usr/share/applications/nexus-installer.desktop config/includes.chroot/usr/share/applications/calamares-install-debian.desktop config/includes.chroot/etc/xdg/autostart/calamares-desktop-icon.desktop config/includes.chroot/etc/calamares/settings.conf config/includes.chroot/etc/calamares/modules/partition.conf config/includes.chroot/etc/calamares/modules/welcome.conf config/includes.chroot/etc/calamares/branding/nexus/branding.desc tests/test_installer_config.py; do
+for path in config/includes.chroot/usr/share/applications/calamares-install-debian.desktop config/includes.chroot/etc/xdg/autostart/calamares-desktop-icon.desktop config/includes.chroot/etc/calamares/settings.conf config/includes.chroot/etc/calamares/modules/partition.conf config/includes.chroot/etc/calamares/modules/welcome.conf config/includes.chroot/etc/calamares/branding/nexus/branding.desc tests/test_installer_config.py; do
   [ -f "$path" ] || fail "Missing Calamares installer source: $path"
 done
 
-for path in auto/config build/check-environment.sh build/configure.sh build/build.sh scripts/validate-packages.sh scripts/test-iso-boot.sh config/includes.chroot/usr/bin/nexus-welcome config/includes.chroot/usr/bin/nexus-installer scripts/verify-installed-system.sh; do
+for path in auto/config build/check-environment.sh build/configure.sh build/build.sh scripts/validate-packages.sh scripts/test-iso-boot.sh config/includes.chroot/usr/bin/nexus-welcome scripts/verify-installed-system.sh; do
   sh -n "$path" || fail "Shell syntax error in $path"
 done
 
@@ -40,6 +40,54 @@ for package in live-boot live-config live-config-systemd live-tools user-setup p
   grep -q "^$package$" config/package-lists/nexus.list.chroot || fail "Missing required desktop/live package: $package"
 done
 grep -q -- '--archive-areas "main contrib non-free non-free-firmware"' auto/config || fail "Expected documented Debian archive components."
+grep -q '^Name=Install NEXUS OS
+
+package_files=$(find config/package-lists -type f -name '*.list.chroot' -print | sort)
+[ -n "$package_files" ] || fail "No live-build package lists found."
+
+duplicates=$(
+  for file in $package_files; do
+    sed 's/#.*//' "$file"
+  done | awk 'NF {print $1}' | sort | uniq -d
+)
+[ -z "$duplicates" ] || fail "Duplicate package entries across package lists: $duplicates"
+
+invalid=$(
+  for file in $package_files; do
+    sed 's/#.*//' "$file"
+  done | awk 'NF && $1 !~ /^[a-z0-9][a-z0-9+.-]*$/ {print $1}'
+)
+[ -z "$invalid" ] || fail "Invalid package entry: $invalid"
+
+dangerous_commands=$(find build scripts auto config -type f -exec grep -niE '(^|[;&[:space:]])(mkfs([.][[:alnum:]]+)?|parted|fdisk|sfdisk|wipefs|dd)([[:space:]]|$)' {} + || true)
+[ -z "$dangerous_commands" ] || fail "Potentially destructive disk operation detected in build sources: $dangerous_commands"
+
+printf 'Static checks passed. Package availability, ISO build and boot remain separate verification steps.\n'
+ config/includes.chroot/usr/share/applications/calamares-install-debian.desktop || fail "Expected a NEXUS-branded package-owned installer entry."
+grep -q '^Exec=pkexec calamares
+
+package_files=$(find config/package-lists -type f -name '*.list.chroot' -print | sort)
+[ -n "$package_files" ] || fail "No live-build package lists found."
+
+duplicates=$(
+  for file in $package_files; do
+    sed 's/#.*//' "$file"
+  done | awk 'NF {print $1}' | sort | uniq -d
+)
+[ -z "$duplicates" ] || fail "Duplicate package entries across package lists: $duplicates"
+
+invalid=$(
+  for file in $package_files; do
+    sed 's/#.*//' "$file"
+  done | awk 'NF && $1 !~ /^[a-z0-9][a-z0-9+.-]*$/ {print $1}'
+)
+[ -z "$invalid" ] || fail "Invalid package entry: $invalid"
+
+dangerous_commands=$(find build scripts auto config -type f -exec grep -niE '(^|[;&[:space:]])(mkfs([.][[:alnum:]]+)?|parted|fdisk|sfdisk|wipefs|dd)([[:space:]]|$)' {} + || true)
+[ -z "$dangerous_commands" ] || fail "Potentially destructive disk operation detected in build sources: $dangerous_commands"
+
+printf 'Static checks passed. Package availability, ISO build and boot remain separate verification steps.\n'
+ config/includes.chroot/usr/share/applications/calamares-install-debian.desktop || fail "Expected pkexec to launch Calamares."
 
 package_files=$(find config/package-lists -type f -name '*.list.chroot' -print | sort)
 [ -n "$package_files" ] || fail "No live-build package lists found."

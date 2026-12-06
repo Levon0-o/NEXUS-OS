@@ -73,14 +73,14 @@ class InstallerConfigurationTests(unittest.TestCase):
         packages = {line.strip() for line in PACKAGES.splitlines() if line.strip() and not line.lstrip().startswith("#")}
         self.assertNotIn("unattended-upgrades", packages)
 
-    def test_nexus_launcher_and_debian_brand_launcher_override_exist(self):
-        launcher = INCLUDES / "usr/bin/nexus-installer"
-        desktop = INCLUDES / "usr/share/applications/nexus-installer.desktop"
-        hidden = INCLUDES / "usr/share/applications/calamares-install-debian.desktop"
+    def test_package_owned_installer_launcher_is_rebranded(self):
+        launcher = INCLUDES / "usr/share/applications/calamares-install-debian.desktop"
         self.assertTrue(launcher.is_file())
-        self.assertTrue(desktop.is_file())
-        self.assertTrue(hidden.is_file())
-        self.assertIn("Hidden=true", hidden.read_text(encoding="utf-8"))
+        content = launcher.read_text(encoding="utf-8")
+        self.assertIn("Name=Install NEXUS OS", content)
+        self.assertIn("Exec=pkexec calamares", content)
+        self.assertFalse((INCLUDES / "usr/bin/nexus-installer").exists())
+        self.assertFalse((INCLUDES / "usr/share/applications/nexus-installer.desktop").exists())
 
 
 if __name__ == "__main__":

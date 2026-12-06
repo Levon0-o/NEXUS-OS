@@ -14,7 +14,7 @@ defaults in `/etc/calamares`.
   execution phase.
 - The normal installer chroot mode is enabled.
 - Installer logs are kept local; remote pastebin uploads are disabled.
-- The Debian-branded launcher is hidden and replaced by **Install NEXUS OS**.
+- Debian's package-owned installer desktop entry is relabeled **Install NEXUS OS** and launches Calamares through PolicyKit. It is removed with the installer package from the installed target, avoiding a stale installer shortcut.
 - Debian's settings package supplies the live-media source modules and the
   package-removal step which removes live-session-only packages from the
   installed target before the target initramfs is regenerated.
