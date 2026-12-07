@@ -2,13 +2,13 @@
 
 ## Status
 
-The build scripts are an initial implementation and have not yet produced a verified ISO. The GitHub Actions validation workflow checks shell syntax, live-build configuration options and APT dependency simulation against Debian 13. That workflow does not build or boot an ISO.
+The first NEXUS ISO candidate (`20f2fd4`) was built in a clean Debian 13 environment. Its BIOS and UEFI QEMU boot tests both reached SDDM: approximately 104 seconds for BIOS and 98 seconds for UEFI. The build, checksum and serial boot logs are retained in [GitHub Actions run 47790736311](https://github.com/Levon0-o/NEXUS-OS/actions/runs/47790736311). This is a verified live-boot milestone, not an installation or physical-hardware compatibility claim.
 
 ## Recommended environment
 
 Use a disposable Debian 13 (Trixie) amd64 VM. Do not use a daily-driver installation as the build host. Allocate at least 4 CPU cores, 8 GiB RAM and 30 GiB free disk; more disk is preferable.
 
-Standard GitHub-hosted Linux runners have a smaller temporary SSD allocation than this project's 30 GiB minimum. The automated workflow therefore validates source configuration and package resolution only; it deliberately does not attempt an ISO build on an undersized runner. Use a runner with at least 30 GiB free disk for the image build.
+The automated workflow reclaims unused preinstalled tool directories on its disposable GitHub-hosted runner, then checks that at least 30 GB remain free before starting. If the threshold is not met, it stops without invoking live-build. The successful candidate build demonstrated that this cleanup path can provide sufficient space.
 
 Install prerequisites on the disposable VM using Debian packages:
 

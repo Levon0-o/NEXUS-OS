@@ -8,6 +8,15 @@ windowPlacement: center
 sidebar: widget
 navigation: widget
 
+images:
+  productIcon: "nexus-mark.svg"
+  productLogo: "nexus-mark.svg"
+  productWelcome: "nexus-default.webp"
+
+# NEXUS wallpaper shown during the installation execution phase.
+slideshow:
+  - "/usr/share/backgrounds/nexus/nexus-default.webp"
+
 strings:
   productName: "NEXUS OS"
   shortProductName: "NEXUS"

@@ -21,7 +21,7 @@ defaults in `/etc/calamares`.
 
 ## Source validation
 
-The Debian source-validation job installs `calamares` and `calamares-settings-debian`, parses NEXUS's YAML settings and checks that every module referenced by the installer sequence has an installed `module.desc` in Debian's multiarch Calamares directory or the Debian live-media module directory. This catches missing packaged modules, but it does not launch the installer or execute a partitioning/install transaction.
+CI installs `calamares` and `calamares-settings-debian`, parses NEXUS's YAML settings and checks that every module referenced by the installer sequence has an installed `module.desc` in Debian's multiarch Calamares directory or the Debian live-media module directory. It also starts Calamares in Xvfb with a private D-Bus session, checks that the NEXUS branding images load, requires the UI to remain open for the smoke-test window and fails on fatal branding or module-load errors. The test does not advance through the installer, run partitioning jobs or write to a disk; see [validation run 47804658004](https://github.com/Levon0-o/NEXUS-OS/actions/runs/47804658004).
 
 ## What is not verified yet
 

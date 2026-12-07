@@ -87,6 +87,10 @@ class InstallerConfigurationTests(unittest.TestCase):
 
     def test_partitioning_has_no_preselected_destructive_action(self):
         self.assertEqual(self.partition["initialPartitioningChoice"], "none")
+        self.assertEqual(self.partition["userSwapChoices"], ["none"])
+        self.assertEqual(self.partition["initialSwapChoice"], "none")
+        self.assertEqual(self.partition["defaultFileSystemType"], "ext4")
+        self.assertEqual(self.partition["luksGeneration"], "luks1")
         self.assertTrue(self.partition["allowManualPartitioning"])
 
     def test_installer_branding_is_nexus(self):
@@ -95,6 +99,24 @@ class InstallerConfigurationTests(unittest.TestCase):
         self.assertEqual(strings["productName"], "NEXUS OS")
         self.assertEqual(strings["bootloaderEntryName"], "NEXUS OS")
         self.assertEqual(self.branding["uploadServer"]["type"], "none")
+        self.assertEqual(
+            self.branding["images"],
+            {
+                "productIcon": "nexus-mark.svg",
+                "productLogo": "nexus-mark.svg",
+                "productWelcome": "nexus-default.webp",
+            },
+        )
+        branding_dir = CALAMARES / "branding/nexus"
+        for image_name in self.branding["images"].values():
+            self.assertTrue((branding_dir / image_name).is_file(), image_name)
+        self.assertEqual(
+            self.branding["slideshow"],
+            ["/usr/share/backgrounds/nexus/nexus-default.webp"],
+        )
+        self.assertTrue(
+            (INCLUDES / "usr/share/backgrounds/nexus/nexus-default.webp").is_file()
+        )
 
     def test_live_package_cleanup_module_is_scheduled(self):
         self.assertIn("calamares-settings-debian", PACKAGES)

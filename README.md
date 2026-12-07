@@ -13,11 +13,12 @@ NEXUS OS is an experimental, **gaming-first desktop Linux distribution** based o
 - [x] Hardware-gated hybrid GPU launch options and Steam-compatible nexus-game wrapper
 - [x] Debian Trixie CI for source, application and performance-engine tests
 - [x] Calamares + Debian live-install module baseline with NEXUS branding
+- [x] Calamares UI startup smoke test in Xvfb; branding and configured modules load
 - [x] CI validation that all configured Calamares modules are present in Debian packages
 - [x] Confirmation-first installer defaults; no partition action preselected
 - [x] KDE Discover / PackageKit update foundation; no unattended updates enabled
 - [x] Read-only post-install and hardware verification script
-- [ ] Successful ISO build and BIOS/UEFI boot tests
+- [x] First ISO candidate built and BIOS/UEFI QEMU boots both reached SDDM
 - [ ] End-to-end Calamares installation tests in disposable BIOS/UEFI VMs
 - [ ] GPU-specific driver validation on real AMD, Intel and NVIDIA hardware
 - [ ] Performance benchmarks on representative hardware
@@ -32,7 +33,7 @@ See docs/GAMING.md, docs/WELCOME.md, docs/INSTALLER.md, docs/UPDATES.md, docs/HA
 
 ## First ISO build
 
-The dedicated ISO build workflow uses a disposable GitHub runner, builds inside Debian Trixie and tests BIOS and UEFI boot in QEMU. Boot diagnostics (serial output, QEMU guest errors, bootloader configuration and VGA screenshots on failure) are uploaded separately from the multi-gigabyte ISO. Only a successful build and both SDDM startup tests count as the first-bootable-ISO milestone.
+The first ISO candidate (`20f2fd4`) has passed the BIOS and UEFI QEMU boot checks: SDDM started after approximately 104 seconds in BIOS and 98 seconds in UEFI. The build, ISO checksum and serial boot logs are available in [GitHub Actions run 47790736311](https://github.com/Levon0-o/NEXUS-OS/actions/runs/47790736311). This proves the live image reaches the display manager in QEMU; it does not prove installation, physical-hardware support or daily-driver readiness.
 
 ## Validate
 

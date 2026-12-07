@@ -23,7 +23,7 @@ configuration and the warning instead of claiming GPU support.
 
 | Test | BIOS VM | UEFI VM |
 | --- | --- | --- |
-| Live ISO reaches SDDM | Pending | Pending |
+| Live ISO reaches SDDM | Passed in QEMU | Passed in QEMU |
 | Calamares opens with NEXUS branding | Pending | Pending |
 | No partition option is preselected | Pending | Pending |
 | Installation to a disposable empty virtual disk | Pending | Pending |
@@ -33,6 +33,8 @@ configuration and the warning instead of claiming GPU support.
 | NEXUS Welcome appears on first login | Pending | Pending |
 | Gaming Hub and nexus-game launch | Pending | Pending |
 | Discover can list updates without auto-installing | Pending | Pending |
+
+The first automated candidate (`20f2fd4`) reached SDDM in both QEMU firmware modes. A separate CI smoke test also opens Calamares with NEXUS branding and loads its configured modules in Xvfb ([validation run 47804658004](https://github.com/Levon0-o/NEXUS-OS/actions/runs/47804658004)). The Xvfb check is not a BIOS/UEFI installer test. These results do not verify networking, audio, shutdown, disk installation or physical hardware. The corresponding boot logs are recorded in [Actions run 47790736311](https://github.com/Levon0-o/NEXUS-OS/actions/runs/47790736311).
 
 ## Physical hardware matrix
 
