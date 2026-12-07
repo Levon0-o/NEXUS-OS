@@ -86,6 +86,18 @@ class GpuDetectionTests(unittest.TestCase):
                 ["auto", "nvidia"],
             )
 
+    def test_nvidia_prime_launch_supports_amd_integrated_hybrid(self):
+        plan = engine.build_launch_plan(
+            ["/games/test"],
+            gpu_mode="nvidia",
+            use_gamemode=False,
+            available_tools={"nvidia-smi": "/usr/bin/nvidia-smi"},
+            gpu_vendors={"amd", "nvidia"},
+            environment={},
+        )
+        self.assertEqual(plan.environment["__NV_PRIME_RENDER_OFFLOAD"], "1")
+        self.assertEqual(plan.environment["__GLX_VENDOR_LIBRARY_NAME"], "nvidia")
+
     def test_amd_prime_requires_hybrid_gpu(self):
         with tempfile.TemporaryDirectory() as temporary:
             for index, vendor in enumerate(("0x8086", "0x1002")):
