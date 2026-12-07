@@ -23,6 +23,14 @@ NEXUS OS targets a Debian 13 (Trixie) amd64 live image built with Debian live-bu
 - NEXUS Performance Engine wraps a selected game with supported integrations and uses process-scoped power-profile holds.
 - The nexus-game CLI supports Steam launch options without invoking a shell.
 
+## Distribution identity
+
+NEXUS publishes `ID=nexus` and `ID_LIKE=debian` through the system vendor's
+`/usr/lib/os-release`. A local dpkg diversion keeps Debian's packaged release
+metadata at `/usr/lib/os-release.debian`, so future `base-files` upgrades
+continue to update the preserved upstream copy without replacing NEXUS identity.
+The conventional relative `/etc/os-release` symlink remains unchanged.
+
 ## Package boundaries
 
 The default desktop list owns common desktop, network, audio, firmware, first-run and power-profile packages. The gaming list owns GameMode, MangoHud, Vulkan runtime diagnostics and controller utilities. GPU vendor drivers and game launchers are separate installation choices.

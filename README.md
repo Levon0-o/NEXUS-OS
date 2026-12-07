@@ -5,6 +5,7 @@ NEXUS OS is an experimental, **gaming-first desktop Linux distribution** based o
 ## Current status
 
 - [x] Debian live-build foundation and KDE Plasma desktop
+- [x] NEXUS OS vendor identity with Debian compatibility metadata
 - [x] Gaming foundation: GameMode, MangoHud, Vulkan utilities, Mesa Vulkan drivers and joystick tools
 - [x] NEXUS Gaming Hub hardware, graphics and gaming diagnostics
 - [x] NEXUS Welcome first-run guide with per-user completion state

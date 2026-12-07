@@ -1,0 +1,100 @@
+#!/bin/sh
+# Give the installed image a NEXUS identity while preserving Debian's
+# package-managed os-release file behind a local dpkg diversion.
+set -eu
+
+fail() {
+    printf 'NEXUS OS identity hook: %s\n' "$*" >&2
+    exit 1
+}
+
+root_prefix=\${NEXUS_ROOT:-}
+release_rel=/usr/lib/os-release
+diverted_rel=/usr/lib/os-release.debian
+etc_release_rel=/etc/os-release
+expected_etc_target=../usr/lib/os-release
+
+if [ -n "$root_prefix" ]; then
+    case "$root_prefix" in
+        /*) ;;
+        *) fail "NEXUS_ROOT must be an absolute path when used for testing." ;;
+    esac
+    release_path="$root_prefix$release_rel"
+    diverted_path="$root_prefix$diverted_rel"
+    etc_release_path="$root_prefix$etc_release_rel"
+else
+    release_path=$release_rel
+    diverted_path=$diverted_rel
+    etc_release_path=$etc_release_rel
+fi
+
+[ -f "$release_path" ] || fail "Expected Debian's regular /usr/lib/os-release file."
+[ ! -L "$release_path" ] || fail "/usr/lib/os-release is a symlink; refusing an unexpected layout."
+[ -L "$etc_release_path" ] || fail "/etc/os-release must remain a relative symlink."
+[ "$(readlink "$etc_release_path")" = "$expected_etc_target" ] ||
+    fail "/etc/os-release does not point to ../usr/lib/os-release."
+command -v dpkg-divert >/dev/null 2>&1 || fail "dpkg-divert is unavailable."
+
+run_dpkg_divert() {
+    if [ -n "$root_prefix" ]; then
+        dpkg-divert --root "$root_prefix" "$@"
+    else
+        dpkg-divert "$@"
+    fi
+}
+
+expected_diversion="local diversion of $release_rel to $diverted_rel"
+diversion=$(run_dpkg_divert --list "$release_rel" 2>/dev/null || true)
+
+case "$diversion" in
+    "$expected_diversion")
+        # A previous invocation already preserved the packaged Debian file.
+        ;;
+    "")
+        [ ! -e "$diverted_path" ] ||
+            fail "The Debian backup path already exists without the expected dpkg diversion."
+        run_dpkg_divert --local --add --rename \
+            --divert "$diverted_rel" "$release_rel"
+        diversion=$(run_dpkg_divert --list "$release_rel" 2>/dev/null || true)
+        [ "$diversion" = "$expected_diversion" ] ||
+            fail "dpkg-divert did not register the expected local diversion."
+        ;;
+    *)
+        fail "Found an unexpected existing diversion: $diversion"
+        ;;
+esac
+
+[ -f "$diverted_path" ] ||
+    fail "The original Debian os-release file was not preserved at /usr/lib/os-release.debian."
+
+tmp_file=$(mktemp "$release_path.nexus.XXXXXX")
+cleanup() {
+    [ -z "\${tmp_file:-}" ] || rm -f -- "$tmp_file"
+}
+trap cleanup EXIT HUP INT TERM
+
+cat > "$tmp_file" <<'EOF'
+NAME="NEXUS OS"
+PRETTY_NAME="NEXUS OS 0.1.0"
+ID=nexus
+ID_LIKE=debian
+VERSION="0.1.0 (Trixie)"
+VERSION_ID=0.1.0
+VERSION_CODENAME=trixie
+DEBIAN_CODENAME=trixie
+VARIANT="Gaming-first desktop"
+VARIANT_ID=gaming-desktop
+HOME_URL="https://github.com/Levon0-o/NEXUS-OS"
+DOCUMENTATION_URL="https://github.com/Levon0-o/NEXUS-OS"
+SUPPORT_URL="https://github.com/Levon0-o/NEXUS-OS/issues"
+BUG_REPORT_URL="https://github.com/Levon0-o/NEXUS-OS/issues"
+LOGO=nexus-mark
+ANSI_COLOR="0;31"
+EOF
+
+chmod 0644 "$tmp_file"
+mv -f -- "$tmp_file" "$release_path"
+tmp_file=
+trap - EXIT HUP INT TERM
+
+printf 'NEXUS OS identity installed; Debian metadata preserved in %s.\n' "$diverted_rel"
