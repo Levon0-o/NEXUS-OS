@@ -101,7 +101,7 @@ def detect_gpu_modes(
     tools = dict(available_tools) if available_tools is not None else {}
     vendors = read_gpu_vendors(sysfs_root)
     modes = ["auto"]
-    if "intel" in vendors and "nvidia" in vendors:
+    if "nvidia" in vendors and len(vendors) > 1:
         nvidia_smi = tools.get("nvidia-smi")
         if available_tools is None:
             nvidia_smi = find_tool("nvidia-smi")
@@ -236,7 +236,7 @@ def build_launch_plan(
     integrations: list[str] = []
 
     if gpu_mode == "nvidia":
-        if not ({"intel", "nvidia"} <= vendors and tools.get("nvidia-smi")):
+        if not ("nvidia" in vendors and len(vendors) > 1 and tools.get("nvidia-smi")):
             raise ValueError("NVIDIA PRIME offload is unavailable on this system.")
         child_environment.update({
             "__NV_PRIME_RENDER_OFFLOAD": "1",

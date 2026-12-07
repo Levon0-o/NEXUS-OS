@@ -75,6 +75,17 @@ class GpuDetectionTests(unittest.TestCase):
             )
             self.assertEqual(engine.detect_gpu_modes(temporary, {}), ["auto"])
 
+    def test_nvidia_prime_supports_amd_integrated_hybrid(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            for index, vendor in enumerate(("0x1002", "0x10de")):
+                device = Path(temporary) / f"card{index}" / "device"
+                device.mkdir(parents=True)
+                (device / "vendor").write_text(vendor, encoding="ascii")
+            self.assertEqual(
+                engine.detect_gpu_modes(temporary, {"nvidia-smi": "/usr/bin/nvidia-smi"}),
+                ["auto", "nvidia"],
+            )
+
     def test_amd_prime_requires_hybrid_gpu(self):
         with tempfile.TemporaryDirectory() as temporary:
             for index, vendor in enumerate(("0x8086", "0x1002")):
