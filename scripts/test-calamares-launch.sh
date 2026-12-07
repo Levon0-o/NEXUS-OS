@@ -12,6 +12,10 @@ fail() {
 }
 
 [ -f "$config_dir/settings.conf" ] || fail "NEXUS Calamares settings.conf is missing."
+branding_dir="$config_dir/branding/nexus"
+[ -s "$branding_dir/nexus-mark.svg" ] || fail "NEXUS Calamares product logo is missing."
+[ -s "$branding_dir/nexus-default.webp" ] || fail "NEXUS Calamares welcome image is missing."
+grep -Fq 'images:' "$branding_dir/branding.desc" || fail "The NEXUS branding descriptor has no images map."
 wallpaper_source="$repo_root/config/includes.chroot/usr/share/backgrounds/nexus/nexus-default.webp"
 wallpaper_target="/usr/share/backgrounds/nexus/nexus-default.webp"
 [ -s "$wallpaper_source" ] || fail "The packaged NEXUS installer slideshow image is missing."
@@ -46,7 +50,7 @@ if [ "$status" -ne 124 ]; then
 fi
 
 if grep -Eiq \
-  'could not find module|cannot load module|failed to load module|unknown module|module .*not found' \
+  'ERROR: FATAL|could not find module|cannot load module|failed to load module|unknown module|module .*not found' \
   "$log_file"; then
   cat "$log_file" >&2
   fail "Calamares reported a missing or unloadable configured module."

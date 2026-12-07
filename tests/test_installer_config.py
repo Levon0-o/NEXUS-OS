@@ -95,6 +95,24 @@ class InstallerConfigurationTests(unittest.TestCase):
         self.assertEqual(strings["productName"], "NEXUS OS")
         self.assertEqual(strings["bootloaderEntryName"], "NEXUS OS")
         self.assertEqual(self.branding["uploadServer"]["type"], "none")
+        self.assertEqual(
+            self.branding["images"],
+            {
+                "productIcon": "nexus-mark.svg",
+                "productLogo": "nexus-mark.svg",
+                "productWelcome": "nexus-default.webp",
+            },
+        )
+        branding_dir = CALAMARES / "branding/nexus"
+        for image_name in self.branding["images"].values():
+            self.assertTrue((branding_dir / image_name).is_file(), image_name)
+        self.assertEqual(
+            self.branding["slideshow"],
+            ["/usr/share/backgrounds/nexus/nexus-default.webp"],
+        )
+        self.assertTrue(
+            (INCLUDES / "usr/share/backgrounds/nexus/nexus-default.webp").is_file()
+        )
         self.assertEqual(self.branding["slideshow"], ["/usr/share/backgrounds/nexus/nexus-default.webp"])
         self.assertTrue((INCLUDES / "usr/share/backgrounds/nexus/nexus-default.webp").is_file())
 
