@@ -241,22 +241,45 @@ class OsReleaseIdentityTests(unittest.TestCase):
                 "../usr/lib/os-release",
             )
 
-    def test_mismatched_regular_etc_release_fails_before_diverting(self):
+    def test_nonidentical_regular_etc_release_is_preserved_and_normalized(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             parent = Path(temp_dir)
             root, bin_dir, log, original = self.make_root(parent, "regular-mismatch")
 
             result = self.run_hook(root, bin_dir, log)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("differs from Debian's original", result.stderr)
+            self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(
-                (root / "usr/lib/os-release").read_text(encoding="utf-8"),
+                (root / "etc/os-release.debian").read_text(encoding="utf-8"),
+                "ID=unexpected\n",
+            )
+            self.assertTrue((root / "etc/os-release").is_symlink())
+            self.assertEqual(
+                os.readlink(root / "etc/os-release"),
+                "../usr/lib/os-release",
+            )
+            self.assertEqual(
+                (root / "usr/lib/os-release.debian").read_text(encoding="utf-8"),
                 original,
             )
             self.assertEqual(
-                (root / "etc/os-release").read_text(encoding="utf-8"),
-                "ID=unexpected\n",
+                self.read_fields(root / "usr/lib/os-release")["ID"],
+                "nexus",
             )
+
+    def test_existing_etc_release_backup_fails_without_overwriting_anything(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            parent = Path(temp_dir)
+            root, bin_dir, log, original = self.make_root(parent, "regular-mismatch")
+            backup = root / "etc/os-release.debian"
+            backup.write_text("existing backup\n", encoding="utf-8")
+            current = (root / "etc/os-release").read_text(encoding="utf-8")
+
+            result = self.run_hook(root, bin_dir, log)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("backup path already exists", result.stderr)
+            self.assertEqual((root / "etc/os-release").read_text(encoding="utf-8"), current)
+            self.assertEqual(backup.read_text(encoding="utf-8"), "existing backup\n")
+            self.assertEqual((root / "usr/lib/os-release").read_text(encoding="utf-8"), original)
             self.assertFalse((root / "usr/lib/os-release.debian").exists())
 
     def test_unexpected_diversion_fails_closed(self):

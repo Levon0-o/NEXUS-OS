@@ -29,7 +29,11 @@ NEXUS publishes `ID=nexus` and `ID_LIKE=debian` through the system vendor's
 `/usr/lib/os-release`. A local dpkg diversion keeps Debian's packaged release
 metadata at `/usr/lib/os-release.debian`, so future `base-files` upgrades
 continue to update the preserved upstream copy without replacing NEXUS identity.
-The conventional relative `/etc/os-release` symlink remains unchanged.
+The conventional relative `/etc/os-release` symlink remains unchanged in the installed
+system. If Debian live-build supplies a regular `/etc/os-release` file in the
+build chroot, the hook preserves it byte-for-byte at `/etc/os-release.debian`
+before restoring the relative symlink; it does not require the two upstream
+release files to be identical.
 
 ## Package boundaries
 
