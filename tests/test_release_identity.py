@@ -279,7 +279,7 @@ class OsReleaseIdentityTests(unittest.TestCase):
             parent = Path(temp_dir)
             root, bin_dir, log, _ = self.make_root(parent)
             (root / "etc/os-release").unlink()
-            (root / "etc/os-release").symlink_to("/usr/lib/os-release")
+            (root / "etc/os-release").symlink_to("/etc/debian_version")
 
             result = self.run_hook(root, bin_dir, log)
             self.assertNotEqual(result.returncode, 0)
