@@ -13,6 +13,7 @@ NEXUS OS is an experimental, **gaming-first desktop Linux distribution** based o
 - [x] Hardware-gated hybrid GPU launch options and Steam-compatible nexus-game wrapper
 - [x] Debian Trixie CI for source, application and performance-engine tests
 - [x] Calamares + Debian live-install module baseline with NEXUS branding
+- [x] CI validation that all configured Calamares modules are present in Debian packages
 - [x] Confirmation-first installer defaults; no partition action preselected
 - [x] KDE Discover / PackageKit update foundation; no unattended updates enabled
 - [x] Read-only post-install and hardware verification script

@@ -19,11 +19,13 @@ defaults in `/etc/calamares`.
   package-removal step which removes live-session-only packages from the
   installed target before the target initramfs is regenerated.
 
+## Source validation
+
+The Debian source-validation job installs `calamares` and `calamares-settings-debian`, parses NEXUS's YAML settings and checks that every module referenced by the installer sequence has an installed `module.desc` in Debian's multiarch Calamares directory or the Debian live-media module directory. This catches missing packaged modules, but it does not launch the installer or execute a partitioning/install transaction.
+
 ## What is not verified yet
 
-The settings and package selection are source-validated, not installation
-validated. The installer must not be used on a computer containing data that
-matters until all of these are tested in disposable virtual machines:
+The settings, package selection and module availability are source-validated, not installation-validated. The installer must not be used on a computer containing data that matters until all of these are tested in disposable virtual machines:
 
 1. BIOS/MBR installation and first boot.
 2. UEFI/GPT installation and first boot.
