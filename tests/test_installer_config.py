@@ -87,6 +87,10 @@ class InstallerConfigurationTests(unittest.TestCase):
 
     def test_partitioning_has_no_preselected_destructive_action(self):
         self.assertEqual(self.partition["initialPartitioningChoice"], "none")
+        self.assertEqual(self.partition["userSwapChoices"], ["none"])
+        self.assertEqual(self.partition["initialSwapChoice"], "none")
+        self.assertEqual(self.partition["defaultFileSystemType"], "ext4")
+        self.assertEqual(self.partition["luksGeneration"], "luks1")
         self.assertTrue(self.partition["allowManualPartitioning"])
 
     def test_installer_branding_is_nexus(self):
@@ -113,8 +117,6 @@ class InstallerConfigurationTests(unittest.TestCase):
         self.assertTrue(
             (INCLUDES / "usr/share/backgrounds/nexus/nexus-default.webp").is_file()
         )
-        self.assertEqual(self.branding["slideshow"], ["/usr/share/backgrounds/nexus/nexus-default.webp"])
-        self.assertTrue((INCLUDES / "usr/share/backgrounds/nexus/nexus-default.webp").is_file())
 
     def test_live_package_cleanup_module_is_scheduled(self):
         self.assertIn("calamares-settings-debian", PACKAGES)

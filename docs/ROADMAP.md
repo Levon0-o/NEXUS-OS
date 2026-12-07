@@ -12,9 +12,9 @@
 
 ## Phase 1 — first bootable gaming-first ISO
 
-- [ ] Build in a clean Debian 13 environment
-- [ ] Publish build logs and checksums
-- [ ] Boot-test UEFI and BIOS modes in VMs
+- [x] Build first ISO candidate in a clean Debian 13 environment
+- [x] Upload ISO checksum and boot diagnostics as CI artifacts
+- [x] Boot-test UEFI and BIOS modes in QEMU; both reached SDDM
 - [ ] Verify desktop, network, audio and shutdown
 - [ ] Confirm GameMode and MangoHud launch correctly
 - [ ] Verify NEXUS Gaming Hub launches from the KDE application menu
