@@ -39,7 +39,7 @@ with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as monitor:
         monitor.recv(4096)  # QEMU monitor greeting and prompt
     except (OSError, TimeoutError):
         pass
-    monitor.sendall(b"sendkey ret\\n")
+    monitor.sendall(b"sendkey ret" + bytes([10]))
     try:
         monitor.recv(4096)  # command response
     except (OSError, TimeoutError):
