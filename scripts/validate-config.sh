@@ -121,8 +121,6 @@ wallpaper_entry="config/includes.chroot/etc/xdg/autostart/nexus-default-wallpape
 wallpaper_image="config/includes.chroot/usr/share/backgrounds/nexus/nexus-default.webp"
 [ -s "$wallpaper_image" ] || fail "The NEXUS default wallpaper must be present in the live filesystem."
 grep -q 'plasma-apply-wallpaperimage --fill-mode preserveAspectCrop' "$wallpaper_script" || fail "The default wallpaper must preserve its aspect ratio."
-grep -q 'default-wallpaper-applied' "$wallpaper_script" || fail "The default wallpaper must be applied only once per user."
-grep -q '^Exec=nexus-set-default-wallpaper
- "$wallpaper_entry" || fail "The default wallpaper autostart entry must invoke the NEXUS helper."
-
+grep -q default-wallpaper-applied "$wallpaper_script" || fail "The default wallpaper must be applied only once per user."
+grep -Fq Exec=nexus-set-default-wallpaper "$wallpaper_entry" || fail "The default wallpaper autostart entry must invoke the NEXUS helper."
 printf 'Static checks passed. Package availability, ISO build and boot remain separate verification steps.\n'
