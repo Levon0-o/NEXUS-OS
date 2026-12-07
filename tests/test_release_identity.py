@@ -59,7 +59,7 @@ raise SystemExit(2)
 
 
 class OsReleaseIdentityTests(unittest.TestCase):
-    def make_root(self, parent: Path):
+    def make_root(self, parent: Path, etc_mode: str = "relative-symlink"):
         root = parent / "root"
         (root / "usr/lib").mkdir(parents=True)
         (root / "etc").mkdir(parents=True)
@@ -72,7 +72,16 @@ class OsReleaseIdentityTests(unittest.TestCase):
             'VERSION_ID="13"\n'
         )
         (root / "usr/lib/os-release").write_text(original, encoding="utf-8")
-        (root / "etc/os-release").symlink_to("../usr/lib/os-release")
+        if etc_mode == "relative-symlink":
+            (root / "etc/os-release").symlink_to("../usr/lib/os-release")
+        elif etc_mode == "absolute-symlink":
+            (root / "etc/os-release").symlink_to("/usr/lib/os-release")
+        elif etc_mode == "regular-copy":
+            (root / "etc/os-release").write_text(original, encoding="utf-8")
+        elif etc_mode == "regular-mismatch":
+            (root / "etc/os-release").write_text("ID=unexpected\n", encoding="utf-8")
+        else:
+            raise ValueError(f"Unknown /etc/os-release test mode: {etc_mode}")
 
         bin_dir = parent / "bin"
         bin_dir.mkdir()
@@ -201,6 +210,55 @@ class OsReleaseIdentityTests(unittest.TestCase):
             )
             self.assertEqual(repeated_listing.stdout, listing.stdout)
 
+    def test_regular_etc_release_copy_is_preserved_and_normalized(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            parent = Path(temp_dir)
+            root, bin_dir, log, original = self.make_root(parent, "regular-copy")
+
+            result = self.run_hook(root, bin_dir, log)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(
+                (root / "etc/os-release.debian").read_text(encoding="utf-8"),
+                original,
+            )
+            self.assertTrue((root / "etc/os-release").is_symlink())
+            self.assertEqual(
+                os.readlink(root / "etc/os-release"),
+                "../usr/lib/os-release",
+            )
+            self.assertEqual(self.read_fields(root / "usr/lib/os-release")["ID"], "nexus")
+
+    def test_absolute_etc_release_symlink_is_normalized_to_relative(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            parent = Path(temp_dir)
+            root, bin_dir, log, _ = self.make_root(parent, "absolute-symlink")
+
+            result = self.run_hook(root, bin_dir, log)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((root / "etc/os-release").is_symlink())
+            self.assertEqual(
+                os.readlink(root / "etc/os-release"),
+                "../usr/lib/os-release",
+            )
+
+    def test_mismatched_regular_etc_release_fails_before_diverting(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            parent = Path(temp_dir)
+            root, bin_dir, log, original = self.make_root(parent, "regular-mismatch")
+
+            result = self.run_hook(root, bin_dir, log)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("differs from Debian's original", result.stderr)
+            self.assertEqual(
+                (root / "usr/lib/os-release").read_text(encoding="utf-8"),
+                original,
+            )
+            self.assertEqual(
+                (root / "etc/os-release").read_text(encoding="utf-8"),
+                "ID=unexpected\n",
+            )
+            self.assertFalse((root / "usr/lib/os-release.debian").exists())
+
     def test_unexpected_diversion_fails_closed(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             parent = Path(temp_dir)
@@ -221,11 +279,11 @@ class OsReleaseIdentityTests(unittest.TestCase):
             parent = Path(temp_dir)
             root, bin_dir, log, _ = self.make_root(parent)
             (root / "etc/os-release").unlink()
-            (root / "etc/os-release").symlink_to("/usr/lib/os-release")
+            (root / "etc/os-release").symlink_to("/etc/debian_version")
 
             result = self.run_hook(root, bin_dir, log)
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn("does not point to ../usr/lib/os-release", result.stderr)
+            self.assertIn("unexpected symlink target", result.stderr)
             self.assertIn("ID=debian", (root / "usr/lib/os-release").read_text(encoding="utf-8"))
 
     def test_missing_original_file_fails_without_creating_identity(self):

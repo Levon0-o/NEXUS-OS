@@ -90,6 +90,7 @@ jobs:
               find binary -maxdepth 4 -type f -name "*.cfg" -print | sort > build/output/boot-config-index.txt
               iso=$(find build/output -maxdepth 1 -type f -name "*.iso" -print -quit)
               test -n "$iso"
+              bash scripts/verify-iso-contents.sh "$iso" 2>&1 | tee build/output/iso-contents-test.log
               bash scripts/test-iso-boot.sh "$iso" 2>&1 | tee build/output/boot-test.log
               (cd build/output && sha256sum -c SHA256SUMS)
             '
@@ -111,6 +112,7 @@ jobs:
           path: |
             build/output/build.log
             build/output/boot-test.log
+            build/output/iso-contents-test.log
             build/output/boot-config-index.txt
             build/output/boot-config/**
             build/output/*-serial.log

@@ -1,6 +1,8 @@
 #!/bin/sh
 # Give the installed image a NEXUS identity while preserving Debian's
 # package-managed os-release file behind a local dpkg diversion.
+# Debian live-build chroots may expose /etc/os-release as either the standard
+# relative symlink or a regular copy of /usr/lib/os-release.
 set -eu
 
 fail() {
@@ -12,6 +14,7 @@ root_prefix=${NEXUS_ROOT:-}
 release_rel=/usr/lib/os-release
 diverted_rel=/usr/lib/os-release.debian
 etc_release_rel=/etc/os-release
+etc_backup_rel=/etc/os-release.debian
 expected_etc_target=../usr/lib/os-release
 
 if [ -n "$root_prefix" ]; then
@@ -22,18 +25,18 @@ if [ -n "$root_prefix" ]; then
     release_path="$root_prefix$release_rel"
     diverted_path="$root_prefix$diverted_rel"
     etc_release_path="$root_prefix$etc_release_rel"
+    etc_backup_path="$root_prefix$etc_backup_rel"
 else
     release_path=$release_rel
     diverted_path=$diverted_rel
     etc_release_path=$etc_release_rel
+    etc_backup_path=$etc_backup_rel
 fi
 
-[ -f "$release_path" ] || fail "Expected Debian's regular /usr/lib/os-release file."
+[ -f "$release_path" ] || fail "Expected a regular /usr/lib/os-release file."
 [ ! -L "$release_path" ] || fail "/usr/lib/os-release is a symlink; refusing an unexpected layout."
-[ -L "$etc_release_path" ] || fail "/etc/os-release must remain a relative symlink."
-[ "$(readlink "$etc_release_path")" = "$expected_etc_target" ] ||
-    fail "/etc/os-release does not point to ../usr/lib/os-release."
 command -v dpkg-divert >/dev/null 2>&1 || fail "dpkg-divert is unavailable."
+command -v cmp >/dev/null 2>&1 || fail "cmp is unavailable."
 
 run_dpkg_divert() {
     if [ -n "$root_prefix" ]; then
@@ -48,30 +51,80 @@ diversion=$(run_dpkg_divert --list "$release_rel" 2>/dev/null || true)
 
 case "$diversion" in
     "$expected_diversion")
-        # A previous invocation already preserved the packaged Debian file.
+        [ -f "$diverted_path" ] ||
+            fail "The existing dpkg diversion is missing its original Debian file."
+        original_path=$diverted_path
         ;;
     "")
         [ ! -e "$diverted_path" ] ||
             fail "The Debian backup path already exists without the expected dpkg diversion."
-        run_dpkg_divert --local --add --rename \
-            --divert "$diverted_rel" "$release_rel"
-        diversion=$(run_dpkg_divert --list "$release_rel" 2>/dev/null || true)
-        [ "$diversion" = "$expected_diversion" ] ||
-            fail "dpkg-divert did not register the expected local diversion."
+        original_path=$release_path
         ;;
     *)
         fail "Found an unexpected existing diversion: $diversion"
         ;;
 esac
 
+# Accept Debian's expected relative symlink, an absolute equivalent that can
+# be normalized, or a regular file only when it is an exact copy of upstream.
+etc_state=""
+if [ -L "$etc_release_path" ]; then
+    etc_target=$(readlink "$etc_release_path")
+    case "$etc_target" in
+        "$expected_etc_target") etc_state=relative-symlink ;;
+        /usr/lib/os-release) etc_state=absolute-symlink ;;
+        *) fail "/etc/os-release has an unexpected symlink target: $etc_target" ;;
+    esac
+elif [ -f "$etc_release_path" ]; then
+    [ ! -e "$etc_backup_path" ] ||
+        fail "The /etc/os-release Debian backup path already exists."
+    cmp -s "$etc_release_path" "$original_path" ||
+        fail "The regular /etc/os-release file differs from Debian's original release metadata."
+    etc_state=regular-copy
+else
+    fail "/etc/os-release is neither a supported symlink nor a regular Debian release file."
+fi
+
+if [ -z "$diversion" ]; then
+    run_dpkg_divert --local --add --rename \
+        --divert "$diverted_rel" "$release_rel"
+    diversion=$(run_dpkg_divert --list "$release_rel" 2>/dev/null || true)
+    [ "$diversion" = "$expected_diversion" ] ||
+        fail "dpkg-divert did not register the expected local diversion."
+fi
+
 [ -f "$diverted_path" ] ||
     fail "The original Debian os-release file was not preserved at /usr/lib/os-release.debian."
 
 tmp_file=$(mktemp "$release_path.nexus.XXXXXX")
+tmp_link="$etc_release_path.nexus.$$"
 cleanup() {
     [ -z "${tmp_file:-}" ] || rm -f -- "$tmp_file"
+    [ -z "${tmp_link:-}" ] || rm -f -- "$tmp_link"
 }
 trap cleanup EXIT HUP INT TERM
+
+case "$etc_state" in
+    regular-copy)
+        # Keep the byte-identical file from the chroot as a local backup,
+        # then restore Debian's conventional relative /etc/os-release link.
+        mv -- "$etc_release_path" "$etc_backup_path"
+        ln -s "$expected_etc_target" "$tmp_link"
+        mv -f -- "$tmp_link" "$etc_release_path"
+        tmp_link=
+        ;;
+    absolute-symlink)
+        # Normalize the equivalent absolute link to Debian's relative form.
+        ln -s "$expected_etc_target" "$tmp_link"
+        mv -f -- "$tmp_link" "$etc_release_path"
+        tmp_link=
+        ;;
+    relative-symlink)
+        ;;
+    *)
+        fail "Internal error: unsupported /etc/os-release state."
+        ;;
+esac
 
 cat > "$tmp_file" <<'EOF'
 NAME="NEXUS OS"
@@ -97,4 +150,5 @@ mv -f -- "$tmp_file" "$release_path"
 tmp_file=
 trap - EXIT HUP INT TERM
 
-printf 'NEXUS OS identity installed; Debian metadata preserved in %s.\n' "$diverted_rel"
+printf 'NEXUS OS identity installed; Debian metadata preserved in %s and %s where applicable.\n' \
+    "$diverted_rel" "$etc_backup_rel"

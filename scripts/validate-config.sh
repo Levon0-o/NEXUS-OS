@@ -19,9 +19,11 @@ build/build.sh
 scripts/validate-packages.sh
 scripts/test-calamares-launch.sh
 scripts/test-iso-boot.sh
+scripts/verify-iso-contents.sh
 config/hooks/live/9998-nexus-os-release.hook.chroot
 config/hooks/live/9999-nexus-grub-timeout.hook.binary
 tests/test_bootloader.py
+tests/test_iso_contents.py
 scripts/verify-installed-system.sh
 docs/ARCHITECTURE.md
 docs/BUILDING.md
@@ -72,7 +74,7 @@ for path in $required_files; do
   [ -e "$path" ] || fail "Missing required file: $path"
 done
 
-for path in auto/config build/check-environment.sh build/configure.sh build/build.sh scripts/validate-packages.sh scripts/test-iso-boot.sh scripts/test-calamares-launch.sh scripts/verify-installed-system.sh config/includes.chroot/usr/bin/nexus-welcome config/includes.chroot/usr/bin/nexus-set-default-wallpaper config/hooks/live/9998-nexus-os-release.hook.chroot config/hooks/live/9999-nexus-grub-timeout.hook.binary; do
+for path in auto/config build/check-environment.sh build/configure.sh build/build.sh scripts/validate-packages.sh scripts/test-iso-boot.sh scripts/verify-iso-contents.sh scripts/test-calamares-launch.sh scripts/verify-installed-system.sh config/includes.chroot/usr/bin/nexus-welcome config/includes.chroot/usr/bin/nexus-set-default-wallpaper config/hooks/live/9998-nexus-os-release.hook.chroot config/hooks/live/9999-nexus-grub-timeout.hook.binary; do
   sh -n "$path" || fail "Shell syntax error in $path"
 done
 
@@ -82,6 +84,8 @@ grep -q 'ID=nexus' "$release_hook" || fail "The NEXUS release hook must set ID=n
 grep -q 'ID_LIKE=debian' "$release_hook" || fail "The NEXUS release hook must preserve Debian compatibility metadata."
 grep -q -- '--local --add --rename' "$release_hook" || fail "The release hook must use a local dpkg diversion to preserve Debian's original file."
 grep -q 'os-release.debian' "$release_hook" || fail "The release hook must preserve the original Debian release file."
+grep -q 'regular-copy' "$release_hook" || fail "The release hook must safely handle a regular Debian /etc/os-release copy."
+grep -q "differs from Debian's original release metadata" "$release_hook" || fail "The release hook must reject mismatched /etc/os-release files."
 grep -q -- '--architectures amd64' auto/config || fail "Expected amd64 target."
 grep -q -- '--checksums sha256' auto/config || fail "Expected SHA-256 image checksums."
 grep -q -- '--bootappend-live' auto/config || fail "Expected explicit live boot arguments."
