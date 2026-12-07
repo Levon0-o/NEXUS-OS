@@ -73,5 +73,46 @@ class CpuModelTests(unittest.TestCase):
             self.assertEqual(monitor.read_cpu_model("/not-used"), "Test CPU 9000")
 
 
+
+class SamplerTests(unittest.TestCase):
+    def test_snapshot_uses_real_resource_counters_and_network_deltas(self):
+        sampler = monitor.SystemSampler()
+        network_samples = [
+            {"eth0": (100, 200)},
+            {"eth0": (300, 600)},
+        ]
+        memory = SimpleNamespace(total=1000, used=400, available=600, percent=40.0)
+        swap = SimpleNamespace(total=100, used=20, percent=20.0)
+        disk = SimpleNamespace(total=5000, used=1250, percent=25.0)
+
+        with (
+            patch.object(monitor.psutil, "cpu_percent", side_effect=[11.5, 23.0]),
+            patch.object(monitor.psutil, "cpu_count", side_effect=[4, 2, 4, 2]),
+            patch.object(monitor.psutil, "virtual_memory", return_value=memory),
+            patch.object(monitor.psutil, "swap_memory", return_value=swap),
+            patch.object(monitor.psutil, "disk_usage", return_value=disk),
+            patch.object(monitor.psutil, "boot_time", return_value=400.0),
+            patch.object(sampler, "_network_counters", side_effect=network_samples),
+            patch.object(sampler, "_processes", return_value=[]),
+            patch.object(monitor.time, "monotonic", side_effect=[1.0, 3.0]),
+            patch.object(monitor.time, "time", return_value=1000.0),
+            patch("monitor.read_cpu_model", return_value="Test CPU"),
+            patch("monitor.read_system_temperatures", return_value=[]),
+        ):
+            first = sampler.sample()
+            second = sampler.sample()
+
+        self.assertEqual(first["cpu_percent"], 11.5)
+        self.assertEqual(first["memory_percent"], 40.0)
+        self.assertEqual(first["swap_percent"], 20.0)
+        self.assertEqual(first["disk_percent"], 25.0)
+        self.assertEqual(first["uptime_seconds"], 600.0)
+        self.assertEqual(first["network"], [])
+        self.assertEqual(second["network"], [{
+            "name": "eth0", "receive": 200.0, "transmit": 100.0
+        }])
+        self.assertEqual(second["cpu_model"], "Test CPU")
+
+
 if __name__ == "__main__":
     unittest.main()
