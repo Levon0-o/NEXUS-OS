@@ -64,11 +64,11 @@ fi
 require_service sddm.service "SDDM display manager"
 require_service NetworkManager.service "NetworkManager"
 
-for package in kde-plasma-desktop sddm network-manager pipewire wireplumber; do
+for package in kde-plasma-desktop sddm network-manager pipewire wireplumber python3-psutil; do
   require_package "$package"
 done
 
-for command_name in nexus-welcome nexus-gaming-hub nexus-game; do
+for command_name in nexus-welcome nexus-gaming-hub nexus-game nexus-system-monitor; do
   require_command "$command_name"
 done
 

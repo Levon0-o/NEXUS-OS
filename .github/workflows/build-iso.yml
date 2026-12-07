@@ -94,6 +94,15 @@ jobs:
               (cd build/output && sha256sum -c SHA256SUMS)
             '
 
+      - name: Prepare diagnostics for artifact upload
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -d build/output/boot-config ]]; then
+            sudo chmod -R a+rX build/output/boot-config
+          fi
+
       - name: Upload boot diagnostics separately
         if: always()
         uses: actions/upload-artifact@v4

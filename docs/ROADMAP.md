@@ -55,7 +55,7 @@
 - [x] Add KDE Discover / PackageKit APT update interface foundation
 - [ ] Verify update discovery, authorization and installation in an installed VM
 - [ ] Decide whether unattended security updates should remain an explicit opt-in
-- [ ] System monitor using real operating-system metrics
+- [x] NEXUS System Monitor with read-only CPU, memory, process, network, storage and CPU/system thermal metrics
 
 ## Phase 6 — optional console-style experience
 
