@@ -85,7 +85,7 @@ grep -q 'ID_LIKE=debian' "$release_hook" || fail "The NEXUS release hook must pr
 grep -q -- '--local --add --rename' "$release_hook" || fail "The release hook must use a local dpkg diversion to preserve Debian's original file."
 grep -q 'os-release.debian' "$release_hook" || fail "The release hook must preserve the original Debian release file."
 grep -q 'regular-copy' "$release_hook" || fail "The release hook must safely handle a regular Debian /etc/os-release copy."
-grep -q "does not match Debian's original" "$release_hook" || fail "The release hook must reject mismatched /etc/os-release files."
+grep -q "differs from Debian's original release metadata" "$release_hook" || fail "The release hook must reject mismatched /etc/os-release files."
 grep -q -- '--architectures amd64' auto/config || fail "Expected amd64 target."
 grep -q -- '--checksums sha256' auto/config || fail "Expected SHA-256 image checksums."
 grep -q -- '--bootappend-live' auto/config || fail "Expected explicit live boot arguments."
