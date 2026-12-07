@@ -10,3 +10,4 @@ NEXUS OS should feel like a focused desktop operating system, not a reskinned we
 - Optional gaming features must not compromise the general desktop experience.
 
 The visual system is a target, not a claim about the current live image.
+- The supplied NEXUS wallpaper is applied automatically on a user's first Plasma login. A per-user marker preserves any wallpaper choice made afterward.
