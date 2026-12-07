@@ -64,6 +64,14 @@ fi
 require_service sddm.service "SDDM display manager"
 require_service NetworkManager.service "NetworkManager"
 
+if [ -r /etc/os-release ] &&
+   grep -Fxq 'ID=nexus' /etc/os-release &&
+   grep -Fxq 'ID_LIKE=debian' /etc/os-release; then
+  pass "NEXUS OS release identity and Debian compatibility metadata are present"
+else
+  fail "NEXUS OS release identity is missing or invalid"
+fi
+
 for package in kde-plasma-desktop sddm network-manager pipewire wireplumber python3-psutil; do
   require_package "$package"
 done

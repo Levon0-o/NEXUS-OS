@@ -19,6 +19,7 @@ build/build.sh
 scripts/validate-packages.sh
 scripts/test-calamares-launch.sh
 scripts/test-iso-boot.sh
+config/hooks/live/9998-nexus-os-release.hook.chroot
 config/hooks/live/9999-nexus-grub-timeout.hook.binary
 tests/test_bootloader.py
 scripts/verify-installed-system.sh
@@ -61,6 +62,7 @@ config/includes.chroot/usr/share/nexus-system-monitor/monitor.py
 config/includes.chroot/usr/share/applications/nexus-system-monitor.desktop
 config/includes.chroot/usr/share/icons/hicolor/scalable/apps/nexus-system-monitor.svg
 tests/test_monitor.py
+tests/test_release_identity.py
 config/includes.chroot/usr/share/backgrounds/nexus/nexus-default.webp
 config/includes.chroot/etc/xdg/autostart/nexus-default-wallpaper.desktop
 tests/test_wallpaper.py
@@ -70,11 +72,16 @@ for path in $required_files; do
   [ -e "$path" ] || fail "Missing required file: $path"
 done
 
-for path in auto/config build/check-environment.sh build/configure.sh build/build.sh scripts/validate-packages.sh scripts/test-iso-boot.sh scripts/test-calamares-launch.sh scripts/verify-installed-system.sh config/includes.chroot/usr/bin/nexus-welcome config/includes.chroot/usr/bin/nexus-set-default-wallpaper config/hooks/live/9999-nexus-grub-timeout.hook.binary; do
+for path in auto/config build/check-environment.sh build/configure.sh build/build.sh scripts/validate-packages.sh scripts/test-iso-boot.sh scripts/test-calamares-launch.sh scripts/verify-installed-system.sh config/includes.chroot/usr/bin/nexus-welcome config/includes.chroot/usr/bin/nexus-set-default-wallpaper config/hooks/live/9998-nexus-os-release.hook.chroot config/hooks/live/9999-nexus-grub-timeout.hook.binary; do
   sh -n "$path" || fail "Shell syntax error in $path"
 done
 
 grep -q -- '--distribution trixie' auto/config || fail "Expected Debian Trixie target."
+release_hook="config/hooks/live/9998-nexus-os-release.hook.chroot"
+grep -q 'ID=nexus' "$release_hook" || fail "The NEXUS release hook must set ID=nexus."
+grep -q 'ID_LIKE=debian' "$release_hook" || fail "The NEXUS release hook must preserve Debian compatibility metadata."
+grep -q -- '--local --add --rename' "$release_hook" || fail "The release hook must use a local dpkg diversion to preserve Debian's original file."
+grep -q 'os-release.debian' "$release_hook" || fail "The release hook must preserve the original Debian release file."
 grep -q -- '--architectures amd64' auto/config || fail "Expected amd64 target."
 grep -q -- '--checksums sha256' auto/config || fail "Expected SHA-256 image checksums."
 grep -q -- '--bootappend-live' auto/config || fail "Expected explicit live boot arguments."
