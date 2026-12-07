@@ -12,6 +12,10 @@ fail() {
 }
 
 [ -f "$config_dir/settings.conf" ] || fail "NEXUS Calamares settings.conf is missing."
+wallpaper_source="$repo_root/config/includes.chroot/usr/share/backgrounds/nexus/nexus-default.webp"
+wallpaper_target="/usr/share/backgrounds/nexus/nexus-default.webp"
+[ -s "$wallpaper_source" ] || fail "The packaged NEXUS installer slideshow image is missing."
+install -D -m 0644 "$wallpaper_source" "$wallpaper_target"
 for command_name in calamares xvfb-run dbus-run-session timeout; do
   command -v "$command_name" >/dev/null 2>&1 || fail "Missing smoke-test command: $command_name"
 done

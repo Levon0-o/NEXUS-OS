@@ -96,6 +96,7 @@ class InstallerConfigurationTests(unittest.TestCase):
         self.assertEqual(strings["bootloaderEntryName"], "NEXUS OS")
         self.assertEqual(self.branding["uploadServer"]["type"], "none")
         self.assertEqual(self.branding["slideshow"], ["/usr/share/backgrounds/nexus/nexus-default.webp"])
+        self.assertTrue((INCLUDES / "usr/share/backgrounds/nexus/nexus-default.webp").is_file())
 
     def test_live_package_cleanup_module_is_scheduled(self):
         self.assertIn("calamares-settings-debian", PACKAGES)
