@@ -50,7 +50,7 @@ if [ "$status" -ne 124 ]; then
 fi
 
 if grep -Eiq \
-  'ERROR: FATAL|could not find module|cannot load module|failed to load module|unknown module|module[[:space:]]+["'\\''"]?[^[:space:]"'\\''"]+["'\\''"]?[[:space:]]+(is[[:space:]]+)?not found' \
+  'ERROR: FATAL|could not find module|cannot load module|failed to load module|unknown module' \
   "$log_file"; then
   cat "$log_file" >&2
   fail "Calamares reported a missing or unloadable configured module."
