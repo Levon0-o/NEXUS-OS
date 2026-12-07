@@ -19,6 +19,7 @@
 - [ ] Confirm GameMode and MangoHud launch correctly
 - [ ] Verify NEXUS Gaming Hub launches from the KDE application menu
 - [x] Add Calamares with Debian live-install modules and NEXUS branding
+- [x] Smoke-test Calamares UI and configured module loading in Xvfb
 - [x] Require explicit install confirmation and keep partition choice unselected
 - [ ] Run end-to-end installation and first boot in disposable BIOS/UEFI VMs
 
