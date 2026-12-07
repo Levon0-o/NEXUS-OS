@@ -98,11 +98,13 @@ def detect_gpu_modes(
     available_tools: Mapping[str, str | None] | None = None,
 ) -> list[str]:
     """Expose PRIME offload only where a hybrid Intel/vendor setup is detected."""
-    tools = available_tools or {}
+    tools = dict(available_tools) if available_tools is not None else {}
     vendors = read_gpu_vendors(sysfs_root)
     modes = ["auto"]
     if "intel" in vendors and "nvidia" in vendors:
-        nvidia_smi = tools.get("nvidia-smi") or find_tool("nvidia-smi")
+        nvidia_smi = tools.get("nvidia-smi")
+        if available_tools is None:
+            nvidia_smi = find_tool("nvidia-smi")
         if nvidia_smi:
             modes.append("nvidia")
     if "intel" in vendors and "amd" in vendors:

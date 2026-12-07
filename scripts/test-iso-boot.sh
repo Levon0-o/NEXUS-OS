@@ -17,6 +17,36 @@ outdir=${NEXUS_BOOT_LOG_DIR:-build/output}
 mkdir -p "$outdir"
 outdir_abs=$(CDPATH= cd -- "$outdir" && pwd)
 
+send_grub_enter() {
+  monitor_socket=$1
+  python3 - "$monitor_socket" <<'PY'
+import os
+import socket
+import sys
+import time
+
+socket_path = sys.argv[1]
+deadline = time.monotonic() + 15
+while not os.path.exists(socket_path) and time.monotonic() < deadline:
+    time.sleep(0.1)
+if not os.path.exists(socket_path):
+    raise SystemExit("QEMU monitor socket did not appear")
+
+with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as monitor:
+    monitor.settimeout(3)
+    monitor.connect(socket_path)
+    try:
+        monitor.recv(4096)  # QEMU monitor greeting and prompt
+    except (OSError, TimeoutError):
+        pass
+    monitor.sendall(b"sendkey ret\\n")
+    try:
+        monitor.recv(4096)  # command response
+    except (OSError, TimeoutError):
+        pass
+PY
+}
+
 capture_screen() {
   monitor_socket=$1
   destination=$2
@@ -93,6 +123,11 @@ boot_one() {
     -D "$qemu_log" \
     "$@" &
   qemu_pid=$!
+
+  # GRUB can wait indefinitely at its menu in headless QEMU. Select the
+  # default live entry explicitly so this test exercises the guest OS.
+  sleep 4
+  send_grub_enter "$monitor_socket" || fail "Could not select the default GRUB live entry in $mode mode."
 
   elapsed=0
   reached_sddm=0

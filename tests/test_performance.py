@@ -84,6 +84,16 @@ class GpuDetectionTests(unittest.TestCase):
             self.assertEqual(engine.detect_gpu_modes(temporary, {}), ["auto", "amd"])
 
 
+    @patch.object(engine, "find_tool", side_effect=AssertionError("must not probe host PATH"))
+    def test_explicit_empty_tool_map_is_deterministic(self, _find_tool):
+        with tempfile.TemporaryDirectory() as temporary:
+            for index, vendor in enumerate(("0x8086", "0x10de")):
+                device = Path(temporary) / f"card{index}" / "device"
+                device.mkdir(parents=True)
+                (device / "vendor").write_text(vendor, encoding="ascii")
+            self.assertEqual(engine.detect_gpu_modes(temporary, {}), ["auto"])
+
+
 class LaunchPlanTests(unittest.TestCase):
     def test_launch_plan_composes_all_integrations_without_shell(self):
         tools = {
