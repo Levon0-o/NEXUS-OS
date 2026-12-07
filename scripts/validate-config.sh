@@ -54,6 +54,12 @@ config/includes.chroot/etc/calamares/modules/welcome.conf
 config/includes.chroot/etc/calamares/branding/nexus/branding.desc
 tests/test_installer_config.py
 config/includes.chroot/usr/bin/nexus-set-default-wallpaper
+config/includes.chroot/usr/bin/nexus-system-monitor
+config/includes.chroot/usr/share/nexus-system-monitor/app.py
+config/includes.chroot/usr/share/nexus-system-monitor/monitor.py
+config/includes.chroot/usr/share/applications/nexus-system-monitor.desktop
+config/includes.chroot/usr/share/icons/hicolor/scalable/apps/nexus-system-monitor.svg
+tests/test_monitor.py
 config/includes.chroot/usr/share/backgrounds/nexus/nexus-default.webp
 config/includes.chroot/etc/xdg/autostart/nexus-default-wallpaper.desktop
 tests/test_wallpaper.py
@@ -89,7 +95,7 @@ display_manager="config/includes.chroot/etc/systemd/system/graphical.target.want
 [ -L "$display_manager" ] || fail "SDDM must be enabled for the graphical desktop."
 [ "$(readlink "$display_manager")" = "/lib/systemd/system/sddm.service" ] || fail "The graphical target must start SDDM."
 
-for package in live-boot live-config live-config-systemd live-tools user-setup plasma-discover kde-config-updates calamares calamares-settings-debian power-profiles-daemon plasma-workspace qt6-image-formats-plugins; do
+for package in live-boot live-config live-config-systemd live-tools user-setup plasma-discover kde-config-updates calamares calamares-settings-debian power-profiles-daemon plasma-workspace qt6-image-formats-plugins python3-psutil; do
   grep -q "^$package$" config/package-lists/nexus.list.chroot || fail "Missing required desktop/live package: $package"
 done
 

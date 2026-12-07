@@ -8,6 +8,7 @@ NEXUS OS is an experimental, **gaming-first desktop Linux distribution** based o
 - [x] Gaming foundation: GameMode, MangoHud, Vulkan utilities, Mesa Vulkan drivers and joystick tools
 - [x] NEXUS Gaming Hub hardware, graphics and gaming diagnostics
 - [x] NEXUS Welcome first-run guide with per-user completion state
+- [x] NEXUS System Monitor for read-only system-wide telemetry
 - [x] NEXUS Performance Engine with per-game GameMode, process-scoped performance profiles and optional overlays
 - [x] Hardware-gated hybrid GPU launch options and Steam-compatible nexus-game wrapper
 - [x] Debian Trixie CI for source, application and performance-engine tests

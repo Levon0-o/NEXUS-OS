@@ -19,6 +19,7 @@ NEXUS OS targets a Debian 13 (Trixie) amd64 live image built with Debian live-bu
 
 - NEXUS Welcome provides first-run navigation and stores only a per-user completion marker.
 - NEXUS Gaming Hub provides local hardware diagnostics and a user-controlled Performance page.
+- NEXUS System Monitor provides read-only CPU, memory, process, network, storage and CPU/system thermal telemetry. GPU diagnostics remain in Gaming Hub.
 - NEXUS Performance Engine wraps a selected game with supported integrations and uses process-scoped power-profile holds.
 - The nexus-game CLI supports Steam launch options without invoking a shell.
 

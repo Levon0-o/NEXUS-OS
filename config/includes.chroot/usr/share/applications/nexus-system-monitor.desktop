@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=NEXUS System Monitor
+GenericName=System Monitor
+Comment=View CPU, memory, process, network and system temperature metrics
+Exec=nexus-system-monitor
+Icon=nexus-system-monitor
+Terminal=false
+Categories=System;Monitor;Utility;
+StartupNotify=true

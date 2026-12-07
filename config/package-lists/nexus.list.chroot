@@ -29,6 +29,7 @@ user-setup
 # Python runtime for the native NEXUS desktop utilities
 python3
 python3-pyqt6
+python3-psutil
 
 # Display and hardware integration
 xwayland
