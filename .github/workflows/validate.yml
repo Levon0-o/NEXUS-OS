@@ -46,12 +46,13 @@ jobs:
           shellcheck --severity=error auto/config build/*.sh scripts/*.sh \
             config/includes.chroot/usr/bin/nexus-welcome \
             config/includes.chroot/usr/bin/nexus-set-default-wallpaper \
+            config/hooks/live/*.hook.binary \
             scripts/verify-installed-system.sh
           python3 -m py_compile config/includes.chroot/usr/share/nexus-gaming-hub/*.py
           python3 -m py_compile config/includes.chroot/usr/bin/nexus-gaming-hub
           python3 -m py_compile config/includes.chroot/usr/bin/nexus-game
           python3 -m py_compile config/includes.chroot/usr/share/nexus-welcome/*.py
-          python3 -m py_compile tests/test_probe.py tests/test_app.py tests/test_welcome.py tests/test_performance.py tests/test_installer_config.py tests/test_wallpaper.py
+          python3 -m py_compile tests/test_probe.py tests/test_app.py tests/test_welcome.py tests/test_performance.py tests/test_installer_config.py tests/test_wallpaper.py tests/test_bootloader.py
           desktop-file-validate config/includes.chroot/usr/share/applications/nexus-gaming-hub.desktop
           desktop-file-validate config/includes.chroot/usr/share/applications/nexus-welcome.desktop
           desktop-file-validate config/includes.chroot/etc/xdg/autostart/nexus-welcome.desktop

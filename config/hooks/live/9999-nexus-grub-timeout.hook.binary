@@ -1,0 +1,51 @@
+#!/bin/sh
+# Make the live ISO's default GRUB entry boot automatically after a short,
+# visible timeout. This runs as a live-build binary-stage hook after GRUB's
+# generated configuration exists and before image checksums are created.
+set -eu
+
+repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
+binary_root=${NEXUS_BINARY_ROOT:-$repo_root}
+grub_cfg="$binary_root/binary/boot/grub/grub.cfg"
+
+fail() {
+  printf 'NEXUS GRUB HOOK ERROR: %s\n' "$*" >&2
+  exit 1
+}
+
+[ -f "$grub_cfg" ] || fail "Generated GRUB configuration was not found: $grub_cfg"
+
+marker="# NEXUS boot menu defaults"
+if grep -Fqx "$marker" "$grub_cfg"; then
+  grep -Fqx 'set default=0' "$grub_cfg" || fail "Existing NEXUS boot defaults are incomplete."
+  grep -Fqx 'set timeout=5' "$grub_cfg" || fail "Existing NEXUS GRUB timeout is not five seconds."
+  grep -Fqx 'set timeout_style=menu' "$grub_cfg" || fail "Existing NEXUS GRUB menu is not visible during the timeout."
+  exit 0
+fi
+
+tmp_file=$(mktemp "${grub_cfg}.nexus.XXXXXX")
+trap 'rm -f "$tmp_file"' EXIT HUP INT TERM
+
+if ! awk '
+  {
+    print
+    if (!inserted && $0 ~ /^[[:space:]]*source[[:space:]]+\/boot\/grub\/config[.]cfg([[:space:]]|$)/) {
+      print ""
+      print "# NEXUS boot menu defaults"
+      print "set default=0"
+      print "set timeout=5"
+      print "set timeout_style=menu"
+      inserted = 1
+    }
+  }
+  END {
+    if (!inserted)
+      exit 42
+  }
+' "$grub_cfg" > "$tmp_file"; then
+  fail "Could not locate the GRUB base configuration source directive."
+fi
+
+mv -- "$tmp_file" "$grub_cfg"
+trap - EXIT HUP INT TERM
+printf 'NEXUS GRUB defaults installed: first entry, visible five-second timeout.\n'
