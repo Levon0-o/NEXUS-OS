@@ -36,7 +36,7 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends \
             live-build shellcheck xorriso debootstrap \
-            squashfs-tools rsync cpio python3 python3-pyqt6 python3-yaml python3-psutil desktop-file-utils calamares calamares-settings-debian xvfb xauth dbus-daemon
+            squashfs-tools rsync cpio python3 python3-pyqt6 python3-yaml python3-psutil desktop-file-utils calamares calamares-settings-debian xvfb xauth dbus-daemon qt6-image-formats-plugins
 
       - name: Static source checks
         shell: bash
