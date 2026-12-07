@@ -28,9 +28,11 @@ cleanup() {
 trap cleanup EXIT HUP INT TERM
 
 status=0
+cp -a "$config_dir/." /etc/calamares/
+
 xvfb-run -a dbus-run-session -- \
   timeout --signal=TERM --kill-after=3s 18s \
-  calamares --config "$config_dir" -D 8 >"$log_file" 2>&1 || status=$?
+  calamares -D 8 >"$log_file" 2>&1 || status=$?
 
 # A timeout is expected: the GUI should remain open and idle, not exit or
 # perform an installation. Any earlier exit means the UI failed to launch.
