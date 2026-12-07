@@ -169,7 +169,7 @@ class OsReleaseIdentityTests(unittest.TestCase):
 
             result = self.run_hook(root, bin_dir, log)
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn("relative symlink", result.stderr)
+            self.assertIn("does not point to ../usr/lib/os-release", result.stderr)
             self.assertIn("ID=debian", (root / "usr/lib/os-release").read_text(encoding="utf-8"))
 
     def test_missing_original_file_fails_without_creating_identity(self):
