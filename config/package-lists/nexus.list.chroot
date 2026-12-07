@@ -1,5 +1,7 @@
 # Core desktop
 kde-plasma-desktop
+plasma-workspace
+qt6-image-formats-plugins
 plasma-nm
 plasma-discover
 kde-config-updates

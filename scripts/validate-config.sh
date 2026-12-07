@@ -51,13 +51,17 @@ config/includes.chroot/etc/calamares/modules/partition.conf
 config/includes.chroot/etc/calamares/modules/welcome.conf
 config/includes.chroot/etc/calamares/branding/nexus/branding.desc
 tests/test_installer_config.py
+config/includes.chroot/usr/bin/nexus-set-default-wallpaper
+config/includes.chroot/usr/share/backgrounds/nexus/nexus-default.webp
+config/includes.chroot/etc/xdg/autostart/nexus-default-wallpaper.desktop
+tests/test_wallpaper.py
 "
 
 for path in $required_files; do
   [ -e "$path" ] || fail "Missing required file: $path"
 done
 
-for path in auto/config build/check-environment.sh build/configure.sh build/build.sh scripts/validate-packages.sh scripts/test-iso-boot.sh scripts/verify-installed-system.sh config/includes.chroot/usr/bin/nexus-welcome; do
+for path in auto/config build/check-environment.sh build/configure.sh build/build.sh scripts/validate-packages.sh scripts/test-iso-boot.sh scripts/verify-installed-system.sh config/includes.chroot/usr/bin/nexus-welcome config/includes.chroot/usr/bin/nexus-set-default-wallpaper; do
   sh -n "$path" || fail "Shell syntax error in $path"
 done
 
@@ -81,7 +85,7 @@ display_manager="config/includes.chroot/etc/systemd/system/graphical.target.want
 [ -L "$display_manager" ] || fail "SDDM must be enabled for the graphical desktop."
 [ "$(readlink "$display_manager")" = "/lib/systemd/system/sddm.service" ] || fail "The graphical target must start SDDM."
 
-for package in live-boot live-config live-config-systemd live-tools user-setup plasma-discover kde-config-updates calamares calamares-settings-debian power-profiles-daemon; do
+for package in live-boot live-config live-config-systemd live-tools user-setup plasma-discover kde-config-updates calamares calamares-settings-debian power-profiles-daemon plasma-workspace qt6-image-formats-plugins; do
   grep -q "^$package$" config/package-lists/nexus.list.chroot || fail "Missing required desktop/live package: $package"
 done
 
@@ -112,4 +116,11 @@ invalid=$(
 dangerous_commands=$(find build scripts auto config -type f -exec grep -niE '(^|[;&[:space:]])(mkfs([.][[:alnum:]]+)?|parted|fdisk|sfdisk|wipefs|dd)([[:space:]]|$)' {} + || true)
 [ -z "$dangerous_commands" ] || fail "Potentially destructive disk operation detected in build sources: $dangerous_commands"
 
+wallpaper_script="config/includes.chroot/usr/bin/nexus-set-default-wallpaper"
+wallpaper_entry="config/includes.chroot/etc/xdg/autostart/nexus-default-wallpaper.desktop"
+wallpaper_image="config/includes.chroot/usr/share/backgrounds/nexus/nexus-default.webp"
+[ -s "$wallpaper_image" ] || fail "The NEXUS default wallpaper must be present in the live filesystem."
+grep -q 'plasma-apply-wallpaperimage --fill-mode preserveAspectCrop' "$wallpaper_script" || fail "The default wallpaper must preserve its aspect ratio."
+grep -q default-wallpaper-applied "$wallpaper_script" || fail "The default wallpaper must be applied only once per user."
+grep -Fq Exec=nexus-set-default-wallpaper "$wallpaper_entry" || fail "The default wallpaper autostart entry must invoke the NEXUS helper."
 printf 'Static checks passed. Package availability, ISO build and boot remain separate verification steps.\n'

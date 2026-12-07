@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+
+wallpaper=${NEXUS_WALLPAPER:-/usr/share/backgrounds/nexus/nexus-default.webp}
+config_home=${XDG_CONFIG_HOME:-"${HOME}/.config"}
+marker="${config_home}/nexus/default-wallpaper-applied"
+
+# Apply the NEXUS wallpaper once, preserving any wallpaper the user chooses later.
+[ -e "$marker" ] && exit 0
+[ -r "$wallpaper" ] || exit 0
+command -v plasma-apply-wallpaperimage >/dev/null 2>&1 || exit 0
+
+# Plasma may still be starting when XDG autostart launches this helper.
+attempt=0
+while [ "$attempt" -lt 12 ]; do
+    if plasma-apply-wallpaperimage --fill-mode preserveAspectCrop "$wallpaper" >/dev/null 2>&1; then
+        mkdir -p "${marker%/*}"
+        : > "$marker"
+        exit 0
+    fi
+    attempt=$((attempt + 1))
+    sleep 1
+done
+
+exit 1
