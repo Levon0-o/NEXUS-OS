@@ -18,6 +18,8 @@ build/configure.sh
 build/build.sh
 scripts/validate-packages.sh
 scripts/test-iso-boot.sh
+config/hooks/live/9999-nexus-grub-timeout.hook.binary
+tests/test_bootloader.py
 scripts/verify-installed-system.sh
 docs/ARCHITECTURE.md
 docs/BUILDING.md
@@ -61,7 +63,7 @@ for path in $required_files; do
   [ -e "$path" ] || fail "Missing required file: $path"
 done
 
-for path in auto/config build/check-environment.sh build/configure.sh build/build.sh scripts/validate-packages.sh scripts/test-iso-boot.sh scripts/verify-installed-system.sh config/includes.chroot/usr/bin/nexus-welcome config/includes.chroot/usr/bin/nexus-set-default-wallpaper; do
+for path in auto/config build/check-environment.sh build/configure.sh build/build.sh scripts/validate-packages.sh scripts/test-iso-boot.sh scripts/verify-installed-system.sh config/includes.chroot/usr/bin/nexus-welcome config/includes.chroot/usr/bin/nexus-set-default-wallpaper config/hooks/live/9999-nexus-grub-timeout.hook.binary; do
   sh -n "$path" || fail "Shell syntax error in $path"
 done
 
@@ -69,7 +71,9 @@ grep -q -- '--distribution trixie' auto/config || fail "Expected Debian Trixie t
 grep -q -- '--architectures amd64' auto/config || fail "Expected amd64 target."
 grep -q -- '--checksums sha256' auto/config || fail "Expected SHA-256 image checksums."
 grep -q -- '--bootappend-live' auto/config || fail "Expected explicit live boot arguments."
-grep -q 'sendkey ret' scripts/test-iso-boot.sh || fail "QEMU boot test must select the default GRUB entry."
+grep -Fq 'set timeout=5' config/hooks/live/9999-nexus-grub-timeout.hook.binary || fail "The binary hook must apply the automatic GRUB timeout."
+grep -Fq 'set default=0' config/hooks/live/9999-nexus-grub-timeout.hook.binary || fail "The binary hook must default to the live entry."
+grep -Fq -- '-extract /boot/grub/grub.cfg' scripts/test-iso-boot.sh || fail "The ISO test must inspect the GRUB configuration stored in the built image."
 grep -q -- '--archive-areas "main contrib non-free non-free-firmware"' auto/config || fail "Expected documented Debian archive components."
 desktop_target="config/includes.chroot/etc/systemd/system/default.target"
 [ -L "$desktop_target" ] || fail "The live system must default to the graphical target."

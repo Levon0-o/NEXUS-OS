@@ -44,7 +44,7 @@ A successful live-build run should produce an ISO under `binary/`; the script co
 
 The repository includes a dedicated workflow that reclaims disk space on a disposable standard GitHub runner, starts a privileged Debian Trixie container, builds the ISO, and runs BIOS and UEFI boot checks with QEMU. The build job requires at least 30 GB free after runner cleanup; if the runner cannot provide that space, it stops before invoking live-build. The produced ISO, checksum and boot logs are uploaded as a seven-day workflow artifact.
 
-The automated QEMU check confirms that the image reaches the graphical target/display-manager startup in a virtual machine. It does not validate physical GPUs, Wi-Fi, sound output, suspend/resume, or installation to disk.
+The automated QEMU check first inspects the GRUB configuration embedded in the ISO, requiring the live entry as the default and a visible five-second timeout. BIOS and UEFI guests then boot without injected keyboard input; the check passes only when SDDM starts in both modes. It does not validate physical GPUs, Wi-Fi, sound output, suspend/resume, or installation to disk.
 
 ## Required verification
 
