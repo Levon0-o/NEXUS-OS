@@ -44,7 +44,7 @@ A successful live-build run should produce an ISO under `binary/`; the script co
 
 The repository includes a dedicated workflow that reclaims disk space on a disposable standard GitHub runner, starts a privileged Debian Trixie container, builds the ISO, and runs BIOS and UEFI boot checks with QEMU. The build job requires at least 30 GB free after runner cleanup; if the runner cannot provide that space, it stops before invoking live-build. The produced ISO, checksum and boot logs are uploaded as a seven-day workflow artifact.
 
-The automated QEMU check first inspects the GRUB configuration embedded in the ISO, requiring the live entry as the default and a visible five-second timeout. BIOS and UEFI guests then boot without injected keyboard input; the check passes only when SDDM starts in both modes. It does not validate physical GPUs, Wi-Fi, sound output, suspend/resume, or installation to disk.
+The automated QEMU check first inspects the GRUB configuration embedded in the ISO, requiring the live entry as the default and a visible five-second timeout. BIOS and UEFI guests then boot without injected keyboard input; the check passes only when SDDM starts in both modes. It does not validate physical GPUs, Wi-Fi, sound output, suspend/resume, or installation to disk. The source-validation workflow also installs Debian's Calamares packages and verifies that each configured installer module has an installed descriptor; this does not replace end-to-end installation testing.
 
 ## Required verification
 
@@ -53,7 +53,7 @@ The automated QEMU check first inspects the GRUB configuration embedded in the I
 3. Boot the ISO in a disposable UEFI VM.
 4. Test networking, audio, display, shutdown and reboot.
 5. Test GameMode and MangoHud in a supported graphics environment.
-6. Test installer behavior only after a separate installer integration is implemented.
+6. Test the existing Calamares integration only against disposable BIOS and UEFI virtual disks; never use a disk containing data that matters.
 7. Repeat with a BIOS VM if BIOS boot is claimed.
 
 Do not install an untested image on physical hardware.

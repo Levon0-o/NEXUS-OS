@@ -39,4 +39,4 @@ The default desktop list owns common desktop, network, audio, firmware, first-ru
 
 The build system creates an image; it must never install NEXUS OS onto the machine performing the build. Installation and disk layout are separate concerns and must be handled by a tested installer workflow.
 
-Calamares is a future integration target. Its configuration and module sequence must not be presented as production-ready until tested in a virtual machine.
+Calamares is integrated using Debian's maintained `calamares` and `calamares-settings-debian` packages. NEXUS supplies its product branding, install sequence, explicit install confirmation and no-preselected partition action. CI parses the settings and verifies that every configured module has an installed `module.desc`. This is a package/configuration preflight only; the installer is not production-ready until BIOS and UEFI installations to disposable virtual disks and first boots have been tested.
