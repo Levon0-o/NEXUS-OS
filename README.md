@@ -34,7 +34,9 @@ See docs/GAMING.md, docs/WELCOME.md, docs/INSTALLER.md, docs/UPDATES.md, docs/HA
 
 ## First ISO build
 
-The first ISO candidate (`20f2fd4`) has passed the BIOS and UEFI QEMU boot checks: SDDM started after approximately 104 seconds in BIOS and 98 seconds in UEFI. The build, ISO checksum and serial boot logs are available in [GitHub Actions run 47790736311](https://github.com/Levon0-o/NEXUS-OS/actions/runs/47790736311). This proves the live image reaches the display manager in QEMU; it does not prove installation, physical-hardware support or daily-driver readiness.
+The first ISO candidate (`20f2fd4`) has passed the BIOS and UEFI QEMU boot checks: SDDM started after approximately 104 seconds in BIOS and 98 seconds in UEFI.
+
+A later candidate (`b0bda9b`) with the corrected Calamares branding and partition defaults also passed both firmware boot checks: approximately 70 seconds in BIOS and 62 seconds in UEFI ([Actions run 47805229018](https://github.com/Levon0-o/NEXUS-OS/actions/runs/47805229018)). The build, ISO checksum and serial boot logs are available in [GitHub Actions run 47790736311](https://github.com/Levon0-o/NEXUS-OS/actions/runs/47790736311). This proves the live image reaches the display manager in QEMU; it does not prove installation, physical-hardware support or daily-driver readiness.
 
 ## Validate
 
