@@ -8,7 +8,7 @@ fail() {
     exit 1
 }
 
-root_prefix=\${NEXUS_ROOT:-}
+root_prefix=${NEXUS_ROOT:-}
 release_rel=/usr/lib/os-release
 diverted_rel=/usr/lib/os-release.debian
 etc_release_rel=/etc/os-release
@@ -69,7 +69,7 @@ esac
 
 tmp_file=$(mktemp "$release_path.nexus.XXXXXX")
 cleanup() {
-    [ -z "\${tmp_file:-}" ] || rm -f -- "$tmp_file"
+    [ -z "${tmp_file:-}" ] || rm -f -- "$tmp_file"
 }
 trap cleanup EXIT HUP INT TERM
 

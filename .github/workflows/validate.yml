@@ -46,7 +46,7 @@ jobs:
           shellcheck --severity=error auto/config build/*.sh scripts/*.sh \
             config/includes.chroot/usr/bin/nexus-welcome \
             config/includes.chroot/usr/bin/nexus-set-default-wallpaper \
-            config/hooks/live/*.hook.binary \
+            config/hooks/live/*.hook.binary config/hooks/live/*.hook.chroot \
             scripts/verify-installed-system.sh
           python3 -m py_compile config/includes.chroot/usr/share/nexus-gaming-hub/*.py
           python3 -m py_compile config/includes.chroot/usr/bin/nexus-gaming-hub
