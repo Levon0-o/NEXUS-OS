@@ -1,4 +1,5 @@
 from pathlib import Path
+import sysconfig
 import unittest
 
 import yaml
@@ -46,6 +47,36 @@ class InstallerConfigurationTests(unittest.TestCase):
         ):
             self.assertIn(module, execution)
         self.assertEqual(sequence[2]["show"], ["finished"])
+
+
+    def test_every_configured_module_has_an_installed_descriptor(self):
+        multiarch = sysconfig.get_config_var("MULTIARCH")
+        module_roots = []
+        if multiarch:
+            module_roots.append(
+                Path("/usr/lib") / multiarch / "calamares" / "modules"
+            )
+        module_roots.append(Path("/usr/lib/calamares/modules"))
+
+        configured_modules = set()
+        for phase in self.settings["sequence"]:
+            for phase_type in ("show", "exec"):
+                configured_modules.update(phase.get(phase_type, []))
+
+        missing = sorted(
+            module
+            for module in configured_modules
+            if not any(
+                (root / module / "module.desc").is_file()
+                for root in module_roots
+            )
+        )
+        self.assertEqual(
+            missing,
+            [],
+            "Configured Calamares modules are missing installed module.desc files: "
+            + ", ".join(missing),
+        )
 
     def test_install_requires_confirmation_and_normal_chroot_mode(self):
         self.assertIs(self.settings["prompt-install"], True)
