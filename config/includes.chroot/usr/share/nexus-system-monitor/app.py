@@ -261,7 +261,7 @@ class SystemMonitor(QMainWindow):
         memory = snapshot["memory_percent"]
         value, detail, bar = self.metric_labels["memory"]
         self.set_metric(value, detail, bar, f"{memory:.1f}%",
-            f"{format_bytes(snapshot['memory_used'])} used of {format_bytes(snapshot['memory_total'])} · {format_bytes(snapshot['memory_available'])} available\\n"
+            f"{format_bytes(snapshot['memory_used'])} used of {format_bytes(snapshot['memory_total'])} · {format_bytes(snapshot['memory_available'])} available\n"
             f"Swap: {format_bytes(snapshot['swap_used'])} of {format_bytes(snapshot['swap_total'])} "
             f"({snapshot['swap_percent']:.1f}%)",
             memory)
