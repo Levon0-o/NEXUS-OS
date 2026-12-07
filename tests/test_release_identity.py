@@ -75,7 +75,7 @@ class OsReleaseIdentityTests(unittest.TestCase):
         if etc_mode == "relative-symlink":
             (root / "etc/os-release").symlink_to("../usr/lib/os-release")
         elif etc_mode == "absolute-symlink":
-            (root / "etc/os-release").symlink_to("../etc/unexpected-os-release")
+            (root / "etc/os-release").symlink_to("/usr/lib/os-release")
         elif etc_mode == "regular-copy":
             (root / "etc/os-release").write_text(original, encoding="utf-8")
         elif etc_mode == "regular-mismatch":
