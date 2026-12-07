@@ -7,7 +7,7 @@ on:
       - "auto/**"
       - "build/**"
       - "config/**"
-      - "scripts/**"
+      - "scripts/test-iso-boot.sh"
       - ".github/workflows/build-iso.yml"
   workflow_dispatch:
 
