@@ -23,6 +23,7 @@ scripts/verify-iso-contents.sh
 config/hooks/live/9998-nexus-os-release.hook.chroot
 config/hooks/live/9999-nexus-grub-timeout.hook.binary
 tests/test_bootloader.py
+tests/test_iso_contents.py
 scripts/verify-installed-system.sh
 docs/ARCHITECTURE.md
 docs/BUILDING.md
