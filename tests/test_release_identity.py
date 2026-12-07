@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -144,6 +145,61 @@ class OsReleaseIdentityTests(unittest.TestCase):
             self.assertEqual(len(additions), 1)
             self.assertTrue((root / "usr/lib/os-release.debian").is_file())
             self.assertEqual(self.read_fields(root / "usr/lib/os-release")["ID"], "nexus")
+
+    @unittest.skipUnless(shutil.which("dpkg-divert"), "dpkg-divert is unavailable")
+    def test_real_dpkg_divert_uses_isolated_root_and_preserves_package_file(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            parent = Path(temp_dir)
+            root, _, _, original = self.make_root(parent)
+            env = os.environ.copy()
+            env.update({
+                "NEXUS_ROOT": str(root.resolve()),
+                "PATH": f"{env.get('PATH', '')}:/usr/bin:/usr/sbin:/bin:/sbin",
+            })
+
+            first = subprocess.run(
+                [str(HOOK)], env=env, check=False,
+                capture_output=True, text=True, timeout=10
+            )
+            self.assertEqual(first.returncode, 0, first.stderr)
+
+            listing = subprocess.run(
+                [
+                    shutil.which("dpkg-divert"), "--root", str(root),
+                    "--list", "/usr/lib/os-release",
+                ],
+                check=True, capture_output=True, text=True, timeout=10
+            )
+            self.assertEqual(
+                listing.stdout.strip(),
+                "local diversion of /usr/lib/os-release to /usr/lib/os-release.debian",
+            )
+            self.assertEqual(
+                (root / "usr/lib/os-release.debian").read_text(encoding="utf-8"),
+                original,
+            )
+            self.assertEqual(
+                self.read_fields(root / "usr/lib/os-release")["ID"],
+                "nexus",
+            )
+            self.assertEqual(
+                os.readlink(root / "etc/os-release"),
+                "../usr/lib/os-release",
+            )
+
+            second = subprocess.run(
+                [str(HOOK)], env=env, check=False,
+                capture_output=True, text=True, timeout=10
+            )
+            self.assertEqual(second.returncode, 0, second.stderr)
+            repeated_listing = subprocess.run(
+                [
+                    shutil.which("dpkg-divert"), "--root", str(root),
+                    "--list", "/usr/lib/os-release",
+                ],
+                check=True, capture_output=True, text=True, timeout=10
+            )
+            self.assertEqual(repeated_listing.stdout, listing.stdout)
 
     def test_unexpected_diversion_fails_closed(self):
         with tempfile.TemporaryDirectory() as temp_dir:
